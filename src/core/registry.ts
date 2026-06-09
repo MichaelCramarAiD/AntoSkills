@@ -1,0 +1,178 @@
+/**
+ * The skills index + scoring.
+ *
+ * The index is a list of *pointers* (IndexEntry) to skills in upstream repos. antoskill ships a
+ * bundled seed index; ANTOSKILL_INDEX_URL overrides it with a remote (hosted) index. The model
+ * may only install ids that appear here — this is the source allow-list.
+ *
+ * Scoring blends fingerprint match with quality signals. Weights are explicit on purpose: this
+ * is antoskill's differentiation, and tuning them should be a one-line change.
+ */
+
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import type { IndexEntry, ProjectFingerprint, QualitySignals, Recommendation, SkillIndex } from "./types.js";
+
+/** Scoring weights (sum need not be 1; the score is normalized to 0–100 at the end). */
+export const WEIGHTS = {
+    /** How well the skill's tags overlap the project fingerprint. The dominant signal. */
+    tagMatch: 0.55,
+    /** Popularity (log-scaled stars). */
+    stars: 0.15,
+    /** Recency of last commit. */
+    recency: 0.15,
+    /** Ships tests. */
+    hasTests: 0.1,
+    /** Verified publisher. */
+    verified: 0.05,
+} as const;
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+/** Locate the bundled seed index relative to the built/dev module. */
+function seedIndexPath(): string {
+    // dist/core/registry.js -> ../../index/skills.json ; src/core/registry.ts -> ../../index/skills.json
+    return path.resolve(__dirname, "..", "..", "index", "skills.json");
+}
+
+/** Load the index: prefer ANTOSKILL_INDEX_URL, else the bundled seed. */
+export async function loadIndex(): Promise<SkillIndex> {
+    const url = process.env.ANTOSKILL_INDEX_URL;
+    if (url) {
+        if (/^https?:\/\//.test(url)) {
+            const res = await fetch(url, { headers: { "User-Agent": "antoskill" } });
+            if (!res.ok) throw new Error(`Failed to fetch index from ${url}: HTTP ${res.status}`);
+            return validateIndex(await res.json());
+        }
+        // Treat as a local file path.
+        return validateIndex(JSON.parse(fs.readFileSync(path.resolve(url), "utf8")));
+    }
+    return validateIndex(JSON.parse(fs.readFileSync(seedIndexPath(), "utf8")));
+}
+
+function validateIndex(data: unknown): SkillIndex {
+    const idx = data as SkillIndex;
+    if (!idx || typeof idx !== "object" || !Array.isArray(idx.skills)) {
+        throw new Error("Invalid skills index: missing `skills` array.");
+    }
+    const seen = new Set<string>();
+    for (const e of idx.skills) {
+        if (!e.id || !e.source?.repo || !e.source?.path) {
+            throw new Error(`Invalid index entry: ${JSON.stringify(e).slice(0, 120)}`);
+        }
+        if (seen.has(e.id)) throw new Error(`Duplicate index id: ${e.id}`);
+        seen.add(e.id);
+    }
+    return idx;
+}
+
+/** Look up a single entry by id (the allow-list check used before install). */
+export function findEntry(index: SkillIndex, id: string): IndexEntry | undefined {
+    return index.skills.find((e) => e.id === id);
+}
+
+// --- scoring -------------------------------------------------------------------------------
+
+function tagMatchScore(entryTags: string[], fpTags: Set<string>): { score: number; matched: string[] } {
+    if (entryTags.length === 0) return { score: 0, matched: [] };
+    const matched = entryTags.filter((t) => fpTags.has(t));
+    return { score: matched.length / entryTags.length, matched };
+}
+
+function starScore(stars?: number): number {
+    if (!stars || stars <= 0) return 0;
+    // log10 scaling: 10⭐→0.25, 100→0.5, 1k→0.75, 10k→1.0 (clamped).
+    return Math.min(1, Math.log10(stars) / 4);
+}
+
+function recencyScore(lastCommit?: string, now: number = Date.now()): number {
+    if (!lastCommit) return 0;
+    const t = Date.parse(lastCommit);
+    if (Number.isNaN(t)) return 0;
+    const days = (now - t) / 86_400_000;
+    if (days <= 30) return 1;
+    if (days >= 365) return 0;
+    // Linear decay between 30 and 365 days.
+    return 1 - (days - 30) / (365 - 30);
+}
+
+function signalScore(sig: QualitySignals | undefined, now: number): { stars: number; recency: number; tests: number; verified: number } {
+    return {
+        stars: starScore(sig?.stars),
+        recency: recencyScore(sig?.lastCommit, now),
+        tests: sig?.hasTests ? 1 : 0,
+        verified: sig?.verified ? 1 : 0,
+    };
+}
+
+/**
+ * Score one entry against a fingerprint. Returns 0–100 plus the matched tags.
+ * `now` is injectable for deterministic tests.
+ */
+export function scoreEntry(
+    entry: IndexEntry,
+    fpTags: Set<string>,
+    now: number = Date.now(),
+): { score: number; whyMatched: string[] } {
+    const tm = tagMatchScore(entry.tags, fpTags);
+    const s = signalScore(entry.signals, now);
+    const raw =
+        WEIGHTS.tagMatch * tm.score +
+        WEIGHTS.stars * s.stars +
+        WEIGHTS.recency * s.recency +
+        WEIGHTS.hasTests * s.tests +
+        WEIGHTS.verified * s.verified;
+    const denom = WEIGHTS.tagMatch + WEIGHTS.stars + WEIGHTS.recency + WEIGHTS.hasTests + WEIGHTS.verified;
+    const score = Math.round((raw / denom) * 100);
+    return { score, whyMatched: tm.matched };
+}
+
+export interface RecommendOptions {
+    limit?: number;
+    /** ids already installed (to flag / optionally exclude). */
+    installedIds?: Set<string>;
+    includeInstalled?: boolean;
+    /** Injectable clock for tests. */
+    now?: number;
+}
+
+/**
+ * Rank the index against a project fingerprint.
+ * Entries with zero tag overlap are dropped unless the fingerprint itself is empty
+ * (in which case we fall back to ranking by quality signals alone).
+ */
+export function recommend(
+    index: SkillIndex,
+    fp: ProjectFingerprint,
+    opts: RecommendOptions = {},
+): Recommendation[] {
+    const fpTags = new Set(fp.tags);
+    const now = opts.now ?? Date.now();
+    const installed = opts.installedIds ?? new Set<string>();
+    const emptyFingerprint = fpTags.size === 0;
+
+    const scored = index.skills
+        .map((e) => {
+            const { score, whyMatched } = scoreEntry(e, fpTags, now);
+            return { e, score, whyMatched };
+        })
+        .filter(({ whyMatched }) => emptyFingerprint || whyMatched.length > 0)
+        .filter(({ e }) => opts.includeInstalled || !installed.has(e.id))
+        .sort((a, b) => b.score - a.score || a.e.id.localeCompare(b.e.id));
+
+    const limited = typeof opts.limit === "number" ? scored.slice(0, opts.limit) : scored;
+
+    return limited.map(({ e, score, whyMatched }) => ({
+        id: e.id,
+        name: e.name,
+        description: e.description,
+        sourceRepo: e.source.repo,
+        refSeen: e.source.ref,
+        tags: e.tags,
+        score,
+        qualitySignals: e.signals ?? {},
+        whyMatched,
+        alreadyInstalled: installed.has(e.id),
+    }));
+}

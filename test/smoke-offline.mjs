@@ -1,0 +1,155 @@
+// Offline end-to-end smoke test: stubs global fetch to serve a local fixture skill through the
+// exact GitHub REST shapes gh.ts expects (commits, git/trees, git/blobs). This exercises the
+// full resolve -> scan -> store -> link -> lock -> sync -> remove lifecycle for real, with no
+// network and no rate limits. (A separate live run can be done when the GitHub API budget is up.)
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+
+// ---- fixture skill content ----
+const FIXTURE_REPO = "antoskill/fixture";
+const FIXTURE_SHA = "a".repeat(40);
+const FILES = {
+    "engineering/skills/demo/SKILL.md": "---\nname: demo\ndescription: A demo skill.\n---\nDo the thing.\n",
+    "engineering/skills/demo/scripts/run.sh": "#!/bin/bash\necho hello\n",
+    "engineering/skills/demo/references/notes.md": "Some notes.\n",
+};
+// blob sha -> content (sha values are arbitrary but must be stable + unique)
+const BLOBS = {};
+const TREE = Object.entries(FILES).map(([p, content], i) => {
+    const sha = `b${i}`.padEnd(40, "0");
+    BLOBS[sha] = content;
+    return { path: p, type: "blob", sha, size: Buffer.byteLength(content) };
+});
+
+function jsonResponse(obj) {
+    return new Response(JSON.stringify(obj), { status: 200, headers: { "content-type": "application/json" } });
+}
+
+// Install the fetch stub BEFORE importing the core (core reads global fetch at call time, so
+// order is not strictly required, but this is tidy).
+globalThis.fetch = async (url) => {
+    const u = String(url);
+    if (u.includes(`/repos/${FIXTURE_REPO}/commits/`)) {
+        return jsonResponse({ sha: FIXTURE_SHA });
+    }
+    if (u.includes(`/repos/${FIXTURE_REPO}/git/trees/`)) {
+        return jsonResponse({ tree: TREE, truncated: false });
+    }
+    const blobMatch = /\/git\/blobs\/([^?]+)/.exec(u);
+    if (blobMatch) {
+        const sha = blobMatch[1];
+        const content = BLOBS[sha];
+        if (content === undefined) return new Response("not found", { status: 404 });
+        return jsonResponse({ content: Buffer.from(content, "utf8").toString("base64"), encoding: "base64" });
+    }
+    // Local index file fetch shouldn't hit here (we override via ANTOSKILL_INDEX_URL as a path).
+    return new Response("unexpected url: " + u, { status: 500 });
+};
+
+const home = fs.mkdtempSync(path.join(os.tmpdir(), "anto-smoke2-home-"));
+const proj = fs.mkdtempSync(path.join(os.tmpdir(), "anto-smoke2-proj-"));
+process.env.ANTOSKILL_HOME = home;
+
+// A local index pointing at the fixture skill.
+const idxPath = path.join(home, "index.json");
+fs.writeFileSync(
+    idxPath,
+    JSON.stringify({
+        indexVersion: 1,
+        skills: [
+            {
+                id: "demo",
+                name: "demo",
+                description: "A demo skill.",
+                source: { type: "github", repo: FIXTURE_REPO, path: "engineering/skills/demo", ref: "main" },
+                tags: ["typescript", "vitest"],
+                signals: { stars: 100, hasTests: true },
+            },
+        ],
+    }),
+);
+process.env.ANTOSKILL_INDEX_URL = idxPath;
+
+fs.writeFileSync(path.join(proj, "package.json"), JSON.stringify({ name: "smoke", dependencies: { typescript: "^5", vitest: "^2" } }));
+fs.mkdirSync(path.join(proj, ".claude"), { recursive: true });
+
+const { recommendForProject, previewSkill, install, listInstalled, sync, remove, doctor } = await import("../dist/core/install.js");
+
+function hr(t) { console.log("\n=== " + t + " ==="); }
+let failed = false;
+function check(cond, msg) { if (!cond) { failed = true; console.log("  ✗ " + msg); } else { console.log("  ✓ " + msg); } }
+
+try {
+    hr("detect + recommend");
+    const rec = await recommendForProject({ projectRoot: proj });
+    console.log("tags:", rec.fingerprint.tags.join(", "), "| candidates:", rec.candidates.map((c) => c.id + "(" + c.score + ")").join(", "));
+    check(rec.candidates.some((c) => c.id === "demo"), "demo recommended");
+
+    hr("preview");
+    const pv = await previewSkill("demo");
+    console.log("sha:", pv.sha.slice(0, 10), "| files:", pv.files.length, "| scripts:", pv.scripts.join(","), "| risk:", pv.scan.riskScore);
+    check(pv.sha === FIXTURE_SHA, "preview pinned the resolved SHA");
+    check(pv.files.length === 3, "preview fetched all 3 files");
+    check(pv.scripts.includes("scripts/run.sh"), "script detected");
+
+    hr("install");
+    const inst = await install({ projectRoot: proj, skills: [{ id: "demo" }], targets: ["claude"] });
+    const r0 = inst.results[0];
+    console.log("status:", r0.status, "| sha:", r0.sha?.slice(0, 10), "| link:", r0.linkType);
+    check(r0.status === "installed", "installed (low-risk skill, no ack needed)");
+    const through = path.join(proj, ".claude", "skills", "demo", "SKILL.md");
+    check(fs.existsSync(through), "SKILL.md reachable through link/copy");
+    check(fs.existsSync(path.join(proj, ".claude", "skills", "demo", "scripts", "run.sh")), "nested script materialized");
+    const lock = JSON.parse(fs.readFileSync(path.join(proj, "skills.lock"), "utf8"));
+    check(lock.skills.demo.source.sha === FIXTURE_SHA, "lock pins the SHA");
+    check(/^sha256-[0-9a-f]{64}$/.test(lock.skills.demo.integrity), "lock records a content hash");
+    check(fs.existsSync(path.join(proj, ".claude", "skills", ".gitignore")), "scoped .gitignore written");
+
+    hr("allow-list enforcement");
+    const bad = await install({ projectRoot: proj, skills: [{ id: "not-in-index" }], targets: ["claude"] });
+    check(bad.results[0].status === "error" && /not in the skills index/.test(bad.results[0].reason), "unknown id rejected (allow-list)");
+
+    hr("install cap (token-budget guard)");
+    // Cap the project at 1 skill; demo is already installed, so any new id must be refused.
+    process.env.ANTOSKILL_MAX_INSTALL = "1";
+    const overCap = await install({ projectRoot: proj, skills: [{ id: "demo2-fake" }], targets: ["claude"] });
+    check(overCap.results[0].status === "refused" && /cap/i.test(overCap.results[0].reason), "install refused when over cap");
+    // allowOverflow bypasses it (still fails for a fake id, but with a DIFFERENT reason — not the cap).
+    const bypass = await install({ projectRoot: proj, skills: [{ id: "not-in-index" }], targets: ["claude"], allowOverflow: true });
+    check(bypass.results[0].status === "error" && !/cap/i.test(bypass.results[0].reason || ""), "allowOverflow bypasses the cap (fails later on allow-list, not cap)");
+    delete process.env.ANTOSKILL_MAX_INSTALL;
+
+    hr("list_installed");
+    const li = listInstalled(proj);
+    console.log(li.installed.map((s) => s.id + "@" + s.sha.slice(0, 8) + " (" + s.linkType + ")").join("\n"));
+    check(li.installed.length === 1, "one skill listed");
+
+    hr("sync (store warm)");
+    const sy = await sync({ projectRoot: proj });
+    console.log(sy.results.map((r) => r.id + ":" + r.status).join(", "));
+    check(sy.results.every((r) => r.status === "ok" || r.status === "refetched"), "sync clean");
+
+    hr("sync after store wipe (refetch path)");
+    fs.rmSync(home + "/store", { recursive: true, force: true });
+    const sy2 = await sync({ projectRoot: proj });
+    console.log(sy2.results.map((r) => r.id + ":" + r.status).join(", "));
+    check(sy2.results.every((r) => r.status === "refetched" || r.status === "ok"), "sync refetched pinned SHA into store");
+    check(fs.existsSync(through), "link restored after refetch");
+
+    hr("doctor");
+    const dr = doctor(proj);
+    console.log("locked:", dr.lockCount, "| issues:", dr.issues.length ? dr.issues.join("; ") : "none");
+    check(dr.issues.length === 0, "doctor clean");
+
+    hr("remove");
+    const rm = remove(proj, "demo");
+    check(rm.outcome.status === "removed" && !fs.existsSync(through), "removed + link gone");
+    check(Object.keys(JSON.parse(fs.readFileSync(path.join(proj, "skills.lock"), "utf8")).skills).length === 0, "lock emptied");
+
+    console.log("\n" + (failed ? "SMOKE: FAILURES ABOVE ✗" : "SMOKE: ALL STEPS PASSED ✓"));
+    process.exitCode = failed ? 1 : 0;
+} finally {
+    fs.rmSync(home, { recursive: true, force: true });
+    fs.rmSync(proj, { recursive: true, force: true });
+}

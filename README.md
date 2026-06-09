@@ -1,0 +1,208 @@
+<div align="center">
+
+<img src="./assets/banner.svg" alt="AntoSkills" width="640">
+
+<p><strong>Auto-recommend and install high-quality, project-matched <a href="https://agentskills.io">Agent Skills</a> into both Claude Code and Codex — with you in the loop for every install.</strong></p>
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-22c55e.svg)](./LICENSE)
+[![Node](https://img.shields.io/badge/Node-%E2%89%A520-339933.svg?logo=node.js&logoColor=white)](https://nodejs.org)
+[![MCP](https://img.shields.io/badge/Model%20Context%20Protocol-server-6366F1.svg)](https://modelcontextprotocol.io)
+[![Claude Code](https://img.shields.io/badge/Claude%20Code-ready-8b5cf6.svg)](https://code.claude.com)
+[![Codex](https://img.shields.io/badge/Codex-ready-0ea5e9.svg)](https://developers.openai.com/codex)
+
+**English** · [简体中文](./README.zh-CN.md)
+
+</div>
+
+---
+
+## What is AntoSkills?
+
+`AntoSkills` is an [MCP](https://modelcontextprotocol.io) server. You ask your agent *"recommend
+skills for this project"*; it detects your stack, ranks high-quality skills from a curated index,
+shows you what each one is (and a safety scan), and — **only after you approve** — installs them
+into `.claude/skills/` and `.agents/skills/` at a pinned commit.
+
+Because Agent Skills are a shared open standard, the same `SKILL.md` works in both Claude Code and
+Codex. AntoSkills does the parts the standard leaves out: **finding the right skills, vetting them,
+and installing them reproducibly across tools.**
+
+```
+detect your stack  →  recommend matching skills  →  preview + safety scan  →  you approve  →  pinned install
+```
+
+## Why
+
+Skills are powerful but tedious to manage: you hunt across repos, you can't tell which are any
+good, and each tool installs them to a different path. AntoSkills turns that into a short
+conversation — and pins exactly what you installed, so your teammates get the same thing.
+
+## Highlights
+
+- **🎯 Project-matched** — fingerprints your languages/frameworks and ranks skills by relevance + quality signals (stars, recency, maintenance).
+- **🔒 Pinned & reproducible** — every install records an immutable commit **SHA + content hash** in `skills.lock`; `sync` rebuilds the exact same skills for teammates and CI.
+- **🛡️ Vetted before install** — a static safety scan flags executable payloads, network calls, secret access, and obfuscation; high-risk skills are refused unless you explicitly acknowledge them.
+- **🧩 Cross-tool** — installs into both Claude Code (`.claude/skills/`) and Codex (`.agents/skills/`) from a single source of truth.
+- **📦 Content-addressed store** — each skill version is stored once in `~/.antoskill/store/`, deduped, integrity-checked, and usable offline if upstream disappears.
+- **🪶 Token-friendly** — a large *candidate* index, but a small *installed* set: the per-project install count is capped so the agent's skill list never bloats its context.
+
+## Safety model
+
+Skills can ship executable scripts, so AntoSkills treats every install like a dependency:
+
+- A **static safety scan** runs before install and is surfaced to you (executable payloads,
+  network egress, shell-outs, secret/env access, install hooks, obfuscation, overly broad
+  permissions). High-risk skills are **refused** unless you explicitly acknowledge the risk.
+- Installs are **pinned by SHA + content hash** and verified on every `sync`.
+- The source is **allow-listed** via the index — the agent can only install indexed ids, never an arbitrary URL.
+
+> A heuristic scan informs your decision — it does not replace it. Review before you approve.
+
+## Install
+
+Requires **Node ≥ 20**.
+
+### Claude Code
+
+```bash
+claude mcp add antoskill -- npx -y antoskill
+```
+
+Or in `.mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "antoskill": { "command": "npx", "args": ["-y", "antoskill"] }
+  }
+}
+```
+
+### Codex
+
+In `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.antoskill]
+command = "npx"
+args = ["-y", "antoskill"]
+```
+
+> **Tip:** set a `GITHUB_TOKEN` env var to avoid GitHub API rate limits when fetching skills.
+
+## Usage
+
+Just talk to your agent:
+
+> *"Recommend skills for this project, then install the ones for testing."*
+
+Under the hood it exposes these MCP tools:
+
+| Tool | Kind | What it does |
+| --- | --- | --- |
+| `detect_project` | read | Fingerprints languages/frameworks in the project |
+| `recommend_skills` | read | Ranks matching skills with quality signals + why they matched |
+| `preview_skill` | read | Shows a skill's `SKILL.md`, files, and safety scan at a pinned SHA |
+| `list_installed` | read | Lists installed skills from `skills.lock` |
+| `doctor` | read | Diagnoses targets, store, broken links, lock drift |
+| `install_skills` | write | Pins + installs selected skills (refuses high-risk unless acknowledged) |
+| `remove_skill` | write | Removes a skill and its links |
+| `sync` | write | Rebuilds links from `skills.lock` (reproducible / offline) |
+| `update_skill` | write | Moves a skill to a newer SHA after a fresh scan |
+
+Read-only tools are safe to auto-approve. The **write** tools are your confirmation gate.
+
+## Configuration
+
+| Env var | Purpose |
+| --- | --- |
+| `GITHUB_TOKEN` | Raise GitHub API rate limits for fetching skills (and the index, if hosted on GitHub) |
+| `ANTOSKILL_INDEX_URL` | Use an online/custom skill index instead of the bundled one |
+| `ANTOSKILL_HOME` | Override the store location (default `~/.antoskill`) |
+| `ANTOSKILL_MAX_INSTALL` | Cap how many skills may be installed per project (default `8` — a token-budget guard) |
+
+### Online index
+
+The skill index ships bundled in the package, but you can point AntoSkills at an **online index**
+so it always reflects the latest curated list without reinstalling. Host `skills.json` anywhere
+that serves raw JSON — for example this repo's own file:
+
+```
+ANTOSKILL_INDEX_URL=https://raw.githubusercontent.com/YforC/AntoSkills/main/index/skills.json
+```
+
+Set it when registering the server, e.g. for Claude Code:
+
+```bash
+claude mcp add antoskill \
+  -e ANTOSKILL_INDEX_URL=https://raw.githubusercontent.com/YforC/AntoSkills/main/index/skills.json \
+  -- npx -y antoskill
+```
+
+Now updating the index is just a `git push` — every user picks up the new list on their next
+`recommend_skills` call. (Install still pins each skill to an immutable commit SHA, so a changing
+index never changes what's already installed.)
+
+### Why the installed set stays small
+
+Claude Code and Codex load every installed skill's name + description into the agent's context at
+startup, and that budget is capped (~2% of context / 8000 chars in Codex). Past it, descriptions
+get truncated and skills get dropped. So AntoSkills' model is **a large candidate index but a
+small installed set**: `install_skills` caps the per-project count (`ANTOSKILL_MAX_INSTALL`,
+default 8), and the big index lives behind the MCP tools — never sitting in the agent's context.
+
+## How it works
+
+```
+                ┌──────────────────────────────────────────────────────────┐
+                │  index/skills.json  (curated pointers: repo, path, tags)   │
+                └──────────────────────────────────────────────────────────┘
+                                          │  recommend (top-N, scored)
+                                          ▼
+   detect_project ─► fingerprint ─► recommend_skills ─► preview_skill (resolve ref → SHA, scan)
+                                                              │ you approve
+                                                              ▼
+                                         install_skills  ───────────────►  skills.lock (pinned SHA + hash)
+                                              │                                    │
+                                  ~/.antoskill/store/<hash>          .claude/skills/<name>  (junction/symlink/copy)
+                                  (content-addressed, shared)        .agents/skills/<name>
+```
+
+- **Discovery is live, install is pinned.** Recommendations reflect the *latest* upstream; `install` resolves the ref to an immutable commit SHA and records it.
+- **The store doubles as offline resilience.** If an upstream repo disappears, `sync` still rebuilds from the pinned SHA already in your store.
+- **Links, not copies (when possible).** Directory **junctions** on Windows (no admin needed), symlinks elsewhere, and a **copy** fallback when linking isn't permitted.
+
+## Team workflow
+
+Commit **`skills.lock`**. Teammates (or CI) run `sync` to materialize the exact same skills. The
+store and per-project links are regenerated and stay out of git.
+
+## Development
+
+```bash
+npm install
+npm run build
+npm test          # unit tests
+npm run smoke     # offline full-lifecycle + MCP handshake checks
+npm run dev       # run the server over stdio for local testing
+```
+
+The codebase is a pure core library (`src/core/`) with a thin MCP adapter (`src/mcp/`), so a
+standalone CLI can reuse the same logic later.
+
+## Roadmap
+
+- Hosted index with an automated quality-signal crawler
+- Publisher signing / verification
+- A standalone CLI (the core is already a pure library)
+- Per-repo diversity in recommendations
+- AST-based scanning
+
+## Contributing
+
+Contributions welcome — new high-quality skills for the index, better tag inference, additional
+target tools. Open an issue or PR.
+
+## License
+
+[MIT](./LICENSE)

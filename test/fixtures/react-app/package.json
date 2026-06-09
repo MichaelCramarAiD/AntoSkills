@@ -1,0 +1,15 @@
+{
+  "name": "fixture-react-app",
+  "version": "1.0.0",
+  "dependencies": {
+    "react": "^18.3.0",
+    "react-dom": "^18.3.0",
+    "next": "^14.2.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.0",
+    "vitest": "^2.0.0",
+    "@playwright/test": "^1.45.0",
+    "tailwindcss": "^3.4.0"
+  }
+}
