@@ -135,6 +135,13 @@ export interface RecommendOptions {
     includeInstalled?: boolean;
     /** Injectable clock for tests. */
     now?: number;
+    /**
+     * Max entries from a single source repo allowed in the result before others get priority.
+     * Stops one big multi-skill repo (e.g. 18 Google Cloud skills) from flooding the top-N.
+     * Default 2. Set to 0/undefined to disable. Overflow past the cap is only used to backfill
+     * if there aren't enough diverse entries to reach `limit`.
+     */
+    maxPerRepo?: number;
 }
 
 /**
@@ -161,7 +168,29 @@ export function recommend(
         .filter(({ e }) => opts.includeInstalled || !installed.has(e.id))
         .sort((a, b) => b.score - a.score || a.e.id.localeCompare(b.e.id));
 
-    const limited = typeof opts.limit === "number" ? scored.slice(0, opts.limit) : scored;
+    // Per-repo diversity: take up to `maxPerRepo` from each repo first (in score order), then
+    // backfill with the overflow only if we still haven't reached `limit`. This keeps one big
+    // multi-skill repo from dominating the top-N while never returning fewer than we could.
+    const maxPerRepo = opts.maxPerRepo ?? 2;
+    let ordered = scored;
+    if (maxPerRepo > 0) {
+        const perRepo = new Map<string, number>();
+        const primary: typeof scored = [];
+        const overflow: typeof scored = [];
+        for (const item of scored) {
+            const repo = item.e.source.repo;
+            const n = perRepo.get(repo) ?? 0;
+            if (n < maxPerRepo) {
+                perRepo.set(repo, n + 1);
+                primary.push(item);
+            } else {
+                overflow.push(item);
+            }
+        }
+        ordered = [...primary, ...overflow];
+    }
+
+    const limited = typeof opts.limit === "number" ? ordered.slice(0, opts.limit) : ordered;
 
     return limited.map(({ e, score, whyMatched }) => ({
         id: e.id,

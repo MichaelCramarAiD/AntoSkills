@@ -84,3 +84,47 @@ describe("findEntry (allow-list lookup)", () => {
         expect(findEntry(index, "https://evil.example/x")).toBeUndefined();
     });
 });
+
+describe("recommend per-repo diversity (maxPerRepo)", () => {
+    // Build an index where one repo floods many same-tag skills.
+    const flood: SkillIndex = {
+        indexVersion: 1,
+        skills: [
+            ...Array.from({ length: 6 }, (_, i) =>
+                ({
+                    id: `mega-${i}`,
+                    name: `mega-${i}`,
+                    description: "x",
+                    source: { type: "github", repo: "mega/repo", path: `skills/m${i}`, ref: "main" },
+                    tags: ["gcp", "cloud"],
+                    signals: { stars: 9999, verified: true },
+                }) as IndexEntry,
+            ),
+            entry("small-a", ["gcp"], { stars: 50 }),
+            entry("small-b", ["cloud"], { stars: 50 }),
+        ],
+    };
+    const fp: ProjectFingerprint = { root: "/x", languages: [], frameworks: [], packageManagers: [], tags: ["gcp", "cloud"], signals: [] };
+
+    it("limits how many entries one repo contributes to the top-N", () => {
+        const recs = recommend(flood, fp, { now: NOW, limit: 4, maxPerRepo: 2 });
+        const fromMega = recs.filter((r) => r.sourceRepo === "mega/repo").length;
+        expect(fromMega).toBeLessThanOrEqual(2);
+        // the two small-repo entries should have surfaced into the top-4
+        expect(recs.some((r) => r.id === "small-a")).toBe(true);
+        expect(recs.some((r) => r.id === "small-b")).toBe(true);
+    });
+
+    it("backfills from the same repo when there's nothing else to fill the limit", () => {
+        const onlyMega: SkillIndex = { indexVersion: 1, skills: flood.skills.filter((s) => s.source.repo === "mega/repo") };
+        const recs = recommend(onlyMega, fp, { now: NOW, limit: 5, maxPerRepo: 2 });
+        // No diverse alternatives exist, so it must still return 5 (not be starved by the cap).
+        expect(recs.length).toBe(5);
+    });
+
+    it("disabling the cap (maxPerRepo:0) lets one repo fill the top-N", () => {
+        const recs = recommend(flood, fp, { now: NOW, limit: 4, maxPerRepo: 0 });
+        const fromMega = recs.filter((r) => r.sourceRepo === "mega/repo").length;
+        expect(fromMega).toBe(4);
+    });
+});
