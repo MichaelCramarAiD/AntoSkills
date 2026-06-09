@@ -109,6 +109,9 @@ Under the hood it exposes these MCP tools:
 | `remove_skill` | write | Removes a skill and its links |
 | `sync` | write | Rebuilds links from `skills.lock` (reproducible / offline) |
 | `update_skill` | write | Moves a skill to a newer SHA after a fresh scan |
+| `list_profiles` | read | Lists defined skill profiles and which is active |
+| `define_profile` | write | Creates/replaces a named group of skills |
+| `activate_profile` | write | Switches the installed set to a profile (installs its skills, removes the rest) |
 
 Read-only tools are safe to auto-approve. The **write** tools are your confirmation gate.
 
@@ -150,6 +153,31 @@ startup, and that budget is capped (~2% of context / 8000 chars in Codex). Past 
 get truncated and skills get dropped. So AntoSkills' model is **a large candidate index but a
 small installed set**: `install_skills` caps the per-project count (`ANTOSKILL_MAX_INSTALL`,
 default 8), and the big index lives behind the MCP tools — never sitting in the agent's context.
+
+### Profiles — switch between groups instead of installing everything
+
+When you want *many* skills available but not all loaded at once, define **profiles** — named
+groups you switch between. Activating a profile installs its skills and removes the managed skills
+not in it, so the project always holds just one group and the agent only loads that group.
+
+```
+> "Define a frontend profile with web-artifacts-builder, frontend-design and cypress-author."
+> "Now activate the backend profile."   # installs that group, removes the rest
+```
+
+Definitions live in a project-level `antoskill.profiles.json` (commit it to share with a team):
+
+```json
+{
+  "active": "frontend",
+  "profiles": {
+    "frontend": ["anthropic-frontend-design", "anthropic-web-artifacts-builder", "cypress-author"],
+    "backend":  ["database-schema-designer", "api-test-suite-builder", "n8n-code-python"]
+  }
+}
+```
+
+Tools: `list_profiles` (read), `define_profile` (write), `activate_profile` (write).
 
 ## How it works
 

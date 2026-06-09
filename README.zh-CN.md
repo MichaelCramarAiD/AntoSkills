@@ -106,6 +106,9 @@ args = ["-y", "antoskill"]
 | `remove_skill` | 写入 | 移除某个 skill 及其链接 |
 | `sync` | 写入 | 按 `skills.lock` 重建链接（可复现 / 可离线） |
 | `update_skill` | 写入 | 在重新扫描后把 skill 更新到更新的 SHA |
+| `list_profiles` | 只读 | 列出已定义的 skill 配置组及当前激活的 |
+| `define_profile` | 写入 | 创建/替换一个命名的 skill 组 |
+| `activate_profile` | 写入 | 把已装集切换到某个组（装该组、移除其余） |
 
 只读工具可放心自动批准。**写入**工具就是你的确认闸门。
 
@@ -144,6 +147,30 @@ Claude Code 和 Codex 在启动时会把每个已安装 skill 的名字 + 描述
 （Codex 约为上下文的 2% / 8000 字符）。超过后描述会被截断、skill 会被丢弃。所以 AntoSkills 的模型是
 **候选索引很大、但装进项目的很少**：`install_skills` 对单项目数量设上限（`ANTOSKILL_MAX_INSTALL`，默认
 8），庞大的索引则藏在 MCP 工具背后 —— 永远不进入 agent 的上下文。
+
+### 配置组（Profiles）—— 在组之间切换，而不是全装
+
+当你想"拥有很多 skill 但不同时加载"时，定义 **profile（配置组）** —— 几个命名的组，按需切换。激活一个组
+会装上它的 skill、并移除不属于它的受管 skill，所以项目里始终只有一组，agent 也只加载这一组。
+
+```
+> "定义一个前端组,包含 web-artifacts-builder、frontend-design 和 cypress-author。"
+> "现在切换到后端组。"   # 装上后端组,移除其余
+```
+
+定义存在项目级的 `antoskill.profiles.json`（可提交以共享给团队）：
+
+```json
+{
+  "active": "frontend",
+  "profiles": {
+    "frontend": ["anthropic-frontend-design", "anthropic-web-artifacts-builder", "cypress-author"],
+    "backend":  ["database-schema-designer", "api-test-suite-builder", "n8n-code-python"]
+  }
+}
+```
+
+工具：`list_profiles`（只读）、`define_profile`（写入）、`activate_profile`（写入）。
 
 ## 工作原理
 
