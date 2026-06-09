@@ -86,3 +86,21 @@ export const updateSkillShape = {
     linkMode,
     acknowledgeRisk: z.boolean().optional().describe("Acknowledge risk for the new version if flagged."),
 };
+
+export const listProfilesShape = {
+    projectRoot,
+};
+
+export const defineProfileShape = {
+    projectRoot,
+    name: z.string().describe("Profile name, e.g. 'frontend' or 'backend'."),
+    skillIds: z.array(z.string()).min(1).describe("Skill ids that belong to this profile (must be in the index)."),
+};
+
+export const activateProfileShape = {
+    projectRoot,
+    name: z.string().describe("Profile to activate. Installs its skills and removes managed skills not in it."),
+    targets,
+    linkMode,
+    acknowledgeRisk: z.boolean().optional().describe("Acknowledge risk for any high-risk skills in the profile."),
+};

@@ -44,15 +44,15 @@ export function normalizeInputPath(input: string): string {
     // single drive letter + slash) -> "D:\Desktop\x".
     const msys = /^[\\/]([A-Za-z])[\\/](.*)$/.exec(p);
     if (msys) {
-        const drive = msys[1].toUpperCase();
-        const rest = msys[2].replace(/\//g, "\\");
+        const drive = msys[1]!.toUpperCase();
+        const rest = msys[2]!.replace(/\//g, "\\");
         return `${drive}:\\${rest}`;
     }
 
     // Bare drive form without trailing slash: "/d" or "\d" -> "D:\".
     const bareDrive = /^[\\/]([A-Za-z])$/.exec(p);
     if (bareDrive) {
-        return `${bareDrive[1].toUpperCase()}:\\`;
+        return `${bareDrive[1]!.toUpperCase()}:\\`;
     }
 
     // Anything else (a relative path, or a stray POSIX absolute path with no drive letter) is

@@ -17,6 +17,9 @@ import {
     remove,
     sync,
     update,
+    listProfiles,
+    defineProfile,
+    activateProfile,
 } from "../core/install.js";
 import { detectProject } from "../core/detect.js";
 import {
@@ -29,6 +32,9 @@ import {
     removeSkillShape,
     syncShape,
     updateSkillShape,
+    listProfilesShape,
+    defineProfileShape,
+    activateProfileShape,
 } from "./schemas.js";
 
 type ToolResult = {
@@ -223,6 +229,58 @@ export function registerTools(server: McpServer): void {
             if (outcome.status === "installed") return ok(`Updated ${id} to ${outcome.sha?.slice(0, 10)} in ${root}.`, { root, outcome } as unknown as Record<string, unknown>);
             if (outcome.status === "refused") return ok(`Update of ${id} refused: ${outcome.reason}`, { root, outcome } as unknown as Record<string, unknown>);
             return fail(`Update of ${id} failed: ${outcome.reason}`);
+        }),
+    );
+
+    // ---- profiles (named groups you switch between to keep the installed set small) ----
+
+    server.registerTool(
+        "list_profiles",
+        {
+            title: "List skill profiles",
+            description: "List defined skill profiles (named groups) and which one is active.",
+            inputSchema: listProfilesShape,
+            annotations: { readOnlyHint: true, openWorldHint: false },
+        },
+        guard(async ({ projectRoot }) => {
+            const r = listProfiles(projectRoot);
+            const lines = r.profiles.length
+                ? r.profiles.map((p) => `• ${p.name}${p.active ? " [active]" : ""} (${p.skillIds.length}): ${p.skillIds.join(", ")}`).join("\n")
+                : "No profiles defined. Use define_profile to create one.";
+            return ok(`Profiles file: ${r.profilesPath}\nActive: ${r.active ?? "(none)"}\n${lines}`, r as unknown as Record<string, unknown>);
+        }),
+    );
+
+    server.registerTool(
+        "define_profile",
+        {
+            title: "Define a skill profile",
+            description: "Create or replace a named profile (a group of skill ids) in antoskill.profiles.json.",
+            inputSchema: defineProfileShape,
+            annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+        },
+        guard(async ({ projectRoot, name, skillIds }) => {
+            const r = await defineProfile({ projectRoot, name, skillIds });
+            const warn = r.unknownIds.length ? `\n⚠ Not in the index (won't install): ${r.unknownIds.join(", ")}` : "";
+            return ok(`Defined profile "${r.name}" with ${r.skillIds.length} skill(s) in ${r.root}.${warn}`, r as unknown as Record<string, unknown>);
+        }),
+    );
+
+    server.registerTool(
+        "activate_profile",
+        {
+            title: "Activate a skill profile",
+            description:
+                "Switch the installed set to a profile: install its skills and remove managed skills not in it. This is the token-saving move — the project ends up with only this profile's skills, so the agent loads only those.",
+            inputSchema: activateProfileShape,
+            annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true },
+        },
+        guard(async ({ projectRoot, name, targets, linkMode, acknowledgeRisk }) => {
+            const r = await activateProfile({ projectRoot, name, targets, linkMode, acknowledgeRisk });
+            const ins = r.installed.map((x) => `${x.status === "installed" ? "✓" : x.status === "refused" ? "⚠" : "✗"} ${x.id}${x.reason ? ` — ${x.reason}` : ""}`);
+            const rem = r.removed.length ? `\nRemoved (not in profile): ${r.removed.join(", ")}` : "";
+            const note = r.note ? `\n\n${r.note}` : "";
+            return ok(`Activated profile "${r.profile}" in ${r.root}:\n${ins.join("\n") || "(nothing to install)"}${rem}${note}`, r as unknown as Record<string, unknown>);
         }),
     );
 }

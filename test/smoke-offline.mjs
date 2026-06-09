@@ -13,6 +13,7 @@ const FILES = {
     "engineering/skills/demo/SKILL.md": "---\nname: demo\ndescription: A demo skill.\n---\nDo the thing.\n",
     "engineering/skills/demo/scripts/run.sh": "#!/bin/bash\necho hello\n",
     "engineering/skills/demo/references/notes.md": "Some notes.\n",
+    "engineering/skills/demo2/SKILL.md": "---\nname: demo2\ndescription: A second demo skill.\n---\nDo another thing.\n",
 };
 // blob sha -> content (sha values are arbitrary but must be stable + unique)
 const BLOBS = {};
@@ -66,6 +67,14 @@ fs.writeFileSync(
                 tags: ["typescript", "vitest"],
                 signals: { stars: 100, hasTests: true },
             },
+            {
+                id: "demo2",
+                name: "demo2",
+                description: "A second demo skill.",
+                source: { type: "github", repo: FIXTURE_REPO, path: "engineering/skills/demo2", ref: "main" },
+                tags: ["python"],
+                signals: { stars: 80 },
+            },
         ],
     }),
 );
@@ -74,7 +83,7 @@ process.env.ANTOSKILL_INDEX_URL = idxPath;
 fs.writeFileSync(path.join(proj, "package.json"), JSON.stringify({ name: "smoke", dependencies: { typescript: "^5", vitest: "^2" } }));
 fs.mkdirSync(path.join(proj, ".claude"), { recursive: true });
 
-const { recommendForProject, previewSkill, install, listInstalled, sync, remove, doctor } = await import("../dist/core/install.js");
+const { recommendForProject, previewSkill, install, listInstalled, sync, remove, doctor, defineProfile, activateProfile, listProfiles } = await import("../dist/core/install.js");
 
 function hr(t) { console.log("\n=== " + t + " ==="); }
 let failed = false;
@@ -124,6 +133,29 @@ try {
     const li = listInstalled(proj);
     console.log(li.installed.map((s) => s.id + "@" + s.sha.slice(0, 8) + " (" + s.linkType + ")").join("\n"));
     check(li.installed.length === 1, "one skill listed");
+
+    hr("profiles: define + activate + switch (token-saving)");
+    // Currently 'demo' is installed. Define two profiles and switch between them.
+    await defineProfile({ projectRoot: proj, name: "groupA", skillIds: ["demo"] });
+    const dp = await defineProfile({ projectRoot: proj, name: "groupB", skillIds: ["demo2"] });
+    check(dp.unknownIds.length === 0, "define_profile accepts known ids");
+    const lp = listProfiles(proj);
+    check(lp.profiles.length === 2, "two profiles defined");
+
+    // Activate groupB: should install demo2 and REMOVE demo (switching the installed set).
+    const act = await activateProfile({ projectRoot: proj, name: "groupB" });
+    check(act.installed.some((x) => x.id === "demo2" && x.status === "installed"), "activate installs the profile's skill (demo2)");
+    check(act.removed.includes("demo"), "activate removes skills not in the profile (demo)");
+    const afterB = listInstalled(proj).installed.map((s) => s.id);
+    check(afterB.length === 1 && afterB[0] === "demo2", "installed set is exactly the active profile");
+    check(listProfiles(proj).active === "groupB", "active profile recorded");
+    check(!fs.existsSync(path.join(proj, ".claude", "skills", "demo", "SKILL.md")), "removed skill's files are gone");
+    check(fs.existsSync(path.join(proj, ".claude", "skills", "demo2", "SKILL.md")), "activated skill's files are present");
+
+    // Switch back to groupA.
+    await activateProfile({ projectRoot: proj, name: "groupA" });
+    const afterA = listInstalled(proj).installed.map((s) => s.id);
+    check(afterA.length === 1 && afterA[0] === "demo", "switching back swaps the installed set again");
 
     hr("sync (store warm)");
     const sy = await sync({ projectRoot: proj });

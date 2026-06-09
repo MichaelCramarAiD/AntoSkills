@@ -44,6 +44,7 @@ child.stderr.on("data", (d) => process.stderr.write("[server] " + d.toString()))
 const EXPECTED = [
     "detect_project", "recommend_skills", "preview_skill", "list_installed", "doctor",
     "install_skills", "remove_skill", "sync", "update_skill",
+    "list_profiles", "define_profile", "activate_profile",
 ];
 
 try {
@@ -67,7 +68,7 @@ try {
         console.log("MISSING TOOLS:", missing.join(", "));
         process.exitCode = 1;
     } else {
-        console.log("\nMCP HANDSHAKE: ALL 9 TOOLS ADVERTISED ✓");
+        console.log(`\nMCP HANDSHAKE: ALL ${EXPECTED.length} TOOLS ADVERTISED ✓`);
     }
 } catch (e) {
     console.log("handshake error:", e.message);

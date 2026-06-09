@@ -31,6 +31,7 @@ import { readLock, writeLock, setLockEntry, removeLockEntry } from "./lock.js";
 import { ensureSkillsDirGitignore, resolveTargets, skillsDir, detectTargets } from "./targets.js";
 import { findProjectRoot, storeRoot, lockfilePath } from "../util/paths.js";
 import { maxInstalled } from "./types.js";
+import { readProfiles, writeProfiles, getProfile, profilesPath } from "./profiles.js";
 
 // ---- read side ----------------------------------------------------------------------------
 
@@ -320,6 +321,97 @@ export async function update(opts: { projectRoot?: string; id: string; toRef?: s
     writeLock(root, newLock);
     if (oldHex !== hashFromIntegrity(outcome.integrity)) gcStore(newLock, oldHex);
     return { root, outcome: { id: opts.id, status: "installed", sha: resolved.source.sha, integrity: outcome.integrity, targets: existing.targets, linkType: outcome.linkType, scan } };
+}
+
+// ---- profiles -----------------------------------------------------------------------------
+
+export interface ProfileSummary {
+    name: string;
+    skillIds: string[];
+    active: boolean;
+}
+
+export function listProfiles(projectRoot?: string): { root: string; profilesPath: string; active: string | null; profiles: ProfileSummary[] } {
+    const root = findProjectRoot(projectRoot);
+    const pf = readProfiles(root);
+    const profiles = Object.entries(pf.profiles).map(([name, skillIds]) => ({
+        name,
+        skillIds,
+        active: pf.active === name,
+    }));
+    return { root, profilesPath: profilesPath(root), active: pf.active, profiles };
+}
+
+/** Create or replace a profile's skill id list. Validates ids exist in the index. */
+export async function defineProfile(opts: { projectRoot?: string; name: string; skillIds: string[] }): Promise<{ root: string; name: string; skillIds: string[]; unknownIds: string[] }> {
+    const root = findProjectRoot(opts.projectRoot);
+    const index = await loadIndex();
+    const known = new Set(index.skills.map((s) => s.id));
+    const unknownIds = opts.skillIds.filter((id) => !known.has(id));
+    const pf = readProfiles(root);
+    pf.profiles[opts.name] = opts.skillIds;
+    writeProfiles(root, pf);
+    return { root, name: opts.name, skillIds: opts.skillIds, unknownIds };
+}
+
+export interface ActivateOutcome {
+    root: string;
+    profile: string;
+    installed: InstallOutcome[];
+    removed: string[];
+    note?: string;
+}
+
+/**
+ * Activate a profile: install its skills and remove any antoskill-managed skills that are NOT in
+ * it (switching the installed set). This is the token-saving operation — the project ends up with
+ * only this profile's skills physically present, so the agent only loads those.
+ */
+export async function activateProfile(opts: {
+    projectRoot?: string;
+    name: string;
+    targets?: TargetTool[] | "auto";
+    linkMode?: LinkType | "auto";
+    acknowledgeRisk?: boolean;
+}): Promise<ActivateOutcome> {
+    const root = findProjectRoot(opts.projectRoot);
+    const pf = readProfiles(root);
+    const wanted = getProfile(pf, opts.name);
+    const wantedSet = new Set(wanted);
+
+    // 1. Remove currently-installed skills that aren't in the target profile.
+    const lock = readLock(root);
+    const removed: string[] = [];
+    for (const id of Object.keys(lock.skills)) {
+        if (!wantedSet.has(id)) {
+            remove(root, id);
+            removed.push(id);
+        }
+    }
+
+    // 2. Install the profile's skills that aren't already installed.
+    const lockAfterRemove = readLock(root);
+    const toInstall = wanted.filter((id) => !lockAfterRemove.skills[id]);
+    const { results } = await install({
+        projectRoot: root,
+        skills: toInstall.map((id) => ({ id })),
+        targets: opts.targets,
+        linkMode: opts.linkMode,
+        acknowledgeRisk: opts.acknowledgeRisk,
+        // A profile is a deliberate set; allow it to exceed the soft cap but note it.
+        allowOverflow: true,
+    });
+
+    // 3. Record the active profile.
+    pf.active = opts.name;
+    writeProfiles(root, pf);
+
+    const note =
+        wanted.length > maxInstalled()
+            ? `Profile has ${wanted.length} skills (> the ${maxInstalled()} soft cap). That many installed skills enlarges the agent's startup context; consider a smaller profile.`
+            : undefined;
+
+    return { root, profile: opts.name, installed: results, removed, note };
 }
 
 // ---- helpers ------------------------------------------------------------------------------
