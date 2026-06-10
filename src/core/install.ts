@@ -376,6 +376,10 @@ export interface ActivateOutcome {
  * Activate a profile: install its skills and remove any antoskill-managed skills that are NOT in
  * it (switching the installed set). This is the token-saving operation — the project ends up with
  * only this profile's skills physically present, so the agent only loads those.
+ *
+ * Atomicity: installs the new set FIRST, and only removes the skills that aren't in the profile
+ * once the installs have run. If installing a skill fails, the previously-active skills are left
+ * in place rather than removed — so a failed activation never leaves the project empty/half-set.
  */
 export async function activateProfile(opts: {
     projectRoot?: string;
@@ -389,19 +393,9 @@ export async function activateProfile(opts: {
     const wanted = getProfile(pf, opts.name);
     const wantedSet = new Set(wanted);
 
-    // 1. Remove currently-installed skills that aren't in the target profile.
-    const lock = readLock(root);
-    const removed: string[] = [];
-    for (const id of Object.keys(lock.skills)) {
-        if (!wantedSet.has(id)) {
-            remove(root, id);
-            removed.push(id);
-        }
-    }
-
-    // 2. Install the profile's skills that aren't already installed.
-    const lockAfterRemove = readLock(root);
-    const toInstall = wanted.filter((id) => !lockAfterRemove.skills[id]);
+    // 1. Install the profile's skills that aren't already installed (BEFORE removing anything).
+    const lockBefore = readLock(root);
+    const toInstall = wanted.filter((id) => !lockBefore.skills[id]);
     const { results } = await install({
         projectRoot: root,
         skills: toInstall.map((id) => ({ id })),
@@ -412,7 +406,30 @@ export async function activateProfile(opts: {
         allowOverflow: true,
     });
 
-    // 3. Record the active profile.
+    // 2. If any wanted skill failed to install, abort the switch: leave the old set untouched so
+    //    the project is never left empty/half-configured. The caller sees the failures in results.
+    const failed = results.filter((r) => r.status !== "installed");
+    if (failed.length > 0) {
+        return {
+            root,
+            profile: opts.name,
+            installed: results,
+            removed: [],
+            note: `Activation aborted: ${failed.length} skill(s) could not be installed (${failed.map((f) => f.id).join(", ")}). The previously-active skills were left in place. Resolve the errors and retry.`,
+        };
+    }
+
+    // 3. Now that the new set is in place, remove currently-installed skills not in the profile.
+    const lockAfterInstall = readLock(root);
+    const removed: string[] = [];
+    for (const id of Object.keys(lockAfterInstall.skills)) {
+        if (!wantedSet.has(id)) {
+            remove(root, id);
+            removed.push(id);
+        }
+    }
+
+    // 4. Record the active profile.
     pf.active = opts.name;
     writeProfiles(root, pf);
 

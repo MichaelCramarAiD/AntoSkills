@@ -12,6 +12,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { antoskillHome, ensureDir } from "../util/paths.js";
 import type { IndexEntry, ProjectFingerprint, QualitySignals, Recommendation, SkillIndex } from "./types.js";
 
 /** Scoring weights (sum need not be 1; the score is normalized to 0–100 at the end). */
@@ -36,19 +37,89 @@ function seedIndexPath(): string {
     return path.resolve(__dirname, "..", "..", "index", "skills.json");
 }
 
-/** Load the index: prefer ANTOSKILL_INDEX_URL, else the bundled seed. */
+/** Remote-index robustness tunables (overridable via env). */
+const INDEX_FETCH_TIMEOUT_MS = Number.parseInt(process.env.ANTOSKILL_INDEX_TIMEOUT_MS ?? "10000", 10);
+const INDEX_CACHE_TTL_MS = Number.parseInt(process.env.ANTOSKILL_INDEX_TTL_MS ?? "900000", 10); // 15 min
+
+/** In-memory cache for the current process (avoids refetching on every recommend call). */
+let memoCache: { at: number; index: SkillIndex } | null = null;
+
+/** On-disk cache of the last successfully-fetched remote index (survives across runs). */
+function indexCachePath(): string {
+    return path.join(antoskillHome(), "index-cache.json");
+}
+
+function readDiskCache(): SkillIndex | null {
+    try {
+        return validateIndex(JSON.parse(fs.readFileSync(indexCachePath(), "utf8")));
+    } catch {
+        return null;
+    }
+}
+
+function writeDiskCache(index: SkillIndex): void {
+    try {
+        ensureDir(antoskillHome());
+        fs.writeFileSync(indexCachePath(), JSON.stringify(index));
+    } catch {
+        /* cache write is best-effort */
+    }
+}
+
+async function fetchRemoteIndex(url: string): Promise<SkillIndex> {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), INDEX_FETCH_TIMEOUT_MS);
+    try {
+        const res = await fetch(url, { headers: { "User-Agent": "antoskill" }, signal: controller.signal });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return validateIndex(await res.json());
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
+/**
+ * Load the index, in priority order:
+ *   1. ANTOSKILL_INDEX_URL — remote (with timeout) or a local file path.
+ *      On remote success: cache in memory (TTL) and on disk.
+ *      On remote failure: fall back to the in-memory cache, then the disk cache, then the seed —
+ *      so a flaky/slow index URL never hard-fails recommend.
+ *   2. The bundled seed index.
+ */
 export async function loadIndex(): Promise<SkillIndex> {
     const url = process.env.ANTOSKILL_INDEX_URL;
-    if (url) {
-        if (/^https?:\/\//.test(url)) {
-            const res = await fetch(url, { headers: { "User-Agent": "antoskill" } });
-            if (!res.ok) throw new Error(`Failed to fetch index from ${url}: HTTP ${res.status}`);
-            return validateIndex(await res.json());
+
+    if (url && /^https?:\/\//.test(url)) {
+        // Serve from the in-memory cache if it's still fresh.
+        if (memoCache && Date.now() - memoCache.at < INDEX_CACHE_TTL_MS) {
+            return memoCache.index;
         }
-        // Treat as a local file path.
+        try {
+            const index = await fetchRemoteIndex(url);
+            memoCache = { at: Date.now(), index };
+            writeDiskCache(index);
+            return index;
+        } catch (err) {
+            // Remote failed — degrade gracefully rather than break recommend.
+            if (memoCache) return memoCache.index;
+            const disk = readDiskCache();
+            if (disk) return disk;
+            process.stderr.write(`antoskill: remote index unavailable (${(err as Error).message}); using bundled seed.\n`);
+            return validateIndex(JSON.parse(fs.readFileSync(seedIndexPath(), "utf8")));
+        }
+    }
+
+    if (url) {
+        // Local file path.
         return validateIndex(JSON.parse(fs.readFileSync(path.resolve(url), "utf8")));
     }
+
     return validateIndex(JSON.parse(fs.readFileSync(seedIndexPath(), "utf8")));
+}
+
+/** Clear the in-memory index cache (used by tests). */
+export function clearIndexCache(): void {
+    memoCache = null;
 }
 
 function validateIndex(data: unknown): SkillIndex {

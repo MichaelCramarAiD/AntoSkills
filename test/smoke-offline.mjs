@@ -189,6 +189,17 @@ try {
     const afterA = listInstalled(proj).installed.map((s) => s.id);
     check(afterA.length === 1 && afterA[0] === "demo", "switching back swaps the installed set again");
 
+    // Atomicity: activating a profile that contains an UNINSTALLABLE skill must abort and leave
+    // the previously-active set (demo) untouched — never empty/half-set.
+    await defineProfile({ projectRoot: proj, name: "broken", skillIds: ["review-a", "not-in-index"] });
+    const brokenAct = await activateProfile({ projectRoot: proj, name: "broken" });
+    check(brokenAct.removed.length === 0, "failed activation removes nothing");
+    check(/aborted/i.test(brokenAct.note || ""), "failed activation reports an abort");
+    const afterBroken = listInstalled(proj).installed.map((s) => s.id);
+    check(afterBroken.includes("demo"), "previously-active skill survives a failed activation");
+    // Clean up the partial install of review-a so later steps are tidy.
+    if (afterBroken.includes("review-a")) remove(proj, "review-a");
+
     hr("sync (store warm)");
     const sy = await sync({ projectRoot: proj });
     console.log(sy.results.map((r) => r.id + ":" + r.status).join(", "));

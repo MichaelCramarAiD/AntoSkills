@@ -34,31 +34,75 @@ function headers(): Record<string, string> {
     return h;
 }
 
+/** Tunables for retry/timeout (overridable via env for ops, and in tests). */
+const MAX_RETRIES = Number.parseInt(process.env.ANTOSKILL_GH_RETRIES ?? "2", 10); // total attempts = 1 + retries
+const REQUEST_TIMEOUT_MS = Number.parseInt(process.env.ANTOSKILL_GH_TIMEOUT_MS ?? "15000", 10);
+/** Base backoff; attempt N waits BASE * 2^N (+ jitter). Small so we don't stall the agent. */
+const BACKOFF_BASE_MS = 300;
+
+function sleep(ms: number): Promise<void> {
+    return new Promise((r) => setTimeout(r, ms));
+}
+
+/**
+ * GET a GitHub API URL with a per-request timeout and bounded retry on TRANSIENT failures only:
+ * network errors, request timeouts, and 5xx. Rate-limits (403 with remaining=0, or 429) and other
+ * 4xx are NOT retried — retrying won't help and just wastes the budget. Returns parsed JSON.
+ */
 async function ghGet(url: string): Promise<unknown> {
-    let res: Response;
-    try {
-        res = await fetch(url, { headers: headers() });
-    } catch (err) {
-        throw new GitHubError(`Network error fetching ${url}: ${(err as Error).message}`);
-    }
-    if (res.status === 403 || res.status === 429) {
-        const remaining = res.headers.get("x-ratelimit-remaining");
-        if (remaining === "0" || res.status === 429) {
-            throw new GitHubError(
-                "GitHub API rate limit exceeded. Set GITHUB_TOKEN to raise the limit.",
-                res.status,
-                true,
+    let lastErr: GitHubError | undefined;
+
+    for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+        let res: Response;
+        try {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+            try {
+                res = await fetch(url, { headers: headers(), signal: controller.signal });
+            } finally {
+                clearTimeout(timer);
+            }
+        } catch (err) {
+            // Network error or timeout (abort) — transient, retry.
+            const aborted = (err as Error).name === "AbortError";
+            lastErr = new GitHubError(
+                aborted ? `Request to ${url} timed out after ${REQUEST_TIMEOUT_MS}ms` : `Network error fetching ${url}: ${(err as Error).message}`,
             );
+            if (attempt < MAX_RETRIES) {
+                await sleep(BACKOFF_BASE_MS * 2 ** attempt);
+                continue;
+            }
+            throw lastErr;
         }
+
+        // Rate limit: do NOT retry — it won't clear within our backoff window.
+        if (res.status === 403 || res.status === 429) {
+            const remaining = res.headers.get("x-ratelimit-remaining");
+            if (remaining === "0" || res.status === 429) {
+                throw new GitHubError(
+                    "GitHub API rate limit exceeded. Set GITHUB_TOKEN to raise the limit.",
+                    res.status,
+                    true,
+                );
+            }
+        }
+
+        // 5xx: transient server-side — retry.
+        if (res.status >= 500 && attempt < MAX_RETRIES) {
+            lastErr = new GitHubError(`GitHub API ${res.status} for ${url} (server error)`, res.status);
+            await sleep(BACKOFF_BASE_MS * 2 ** attempt);
+            continue;
+        }
+
+        if (!res.ok) {
+            const text = await res.text().catch(() => "");
+            throw new GitHubError(`GitHub API ${res.status} for ${url}: ${text.slice(0, 200)}`, res.status);
+        }
+        return res.json();
     }
-    if (!res.ok) {
-        const text = await res.text().catch(() => "");
-        throw new GitHubError(
-            `GitHub API ${res.status} for ${url}: ${text.slice(0, 200)}`,
-            res.status,
-        );
-    }
-    return res.json();
+
+    // Exhausted retries on a transient error.
+    throw lastErr ?? new GitHubError(`Failed to fetch ${url} after ${MAX_RETRIES + 1} attempts`);
 }
 
 /** Split "owner/name" into its parts, validating shape. */
