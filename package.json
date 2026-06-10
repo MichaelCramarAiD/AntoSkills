@@ -2,6 +2,14 @@
   "name": "antoskill",
   "version": "0.1.0",
   "description": "MCP server that auto-recommends and installs high-quality, project-matched Agent Skills into Claude Code and Codex, with human-in-the-loop confirmation.",
+  "mcpName": "io.github.YforC/antoskill",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/YforC/AntoSkills.git"
+  },
+  "homepage": "https://github.com/YforC/AntoSkills#readme",
+  "bugs": "https://github.com/YforC/AntoSkills/issues",
+  "author": "YforC",
   "type": "module",
   "bin": {
     "antoskill": "dist/index.js"
@@ -22,11 +30,12 @@
     "dev": "tsx src/index.ts",
     "start": "node dist/index.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "lint": "eslint src",
+    "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
     "smoke": "npm run build && node test/smoke-offline.mjs && node test/smoke-mcp.mjs",
-    "prepublishOnly": "npm run build"
+    "prepublishOnly": "npm run lint && npm run typecheck && npm test && npm run build"
   },
   "keywords": [
     "mcp",
@@ -45,6 +54,7 @@
   "devDependencies": {
     "@eslint/js": "^9.39.4",
     "@types/node": "^20.14.0",
+    "@vitest/coverage-v8": "^2.1.9",
     "eslint": "^9.39.4",
     "tsx": "^4.16.0",
     "typescript": "^5.5.0",
