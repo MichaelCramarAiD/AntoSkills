@@ -115,7 +115,8 @@ to a lockfile:
 
 ## Install
 
-Requires **Node ≥ 20**.
+Requires **Node ≥ 20**. For a full walkthrough — GitHub tokens, every config option, team/CI setup,
+and troubleshooting — see the **[Setup & Usage guide](./docs/SETUP.md)**.
 
 ### Claude Code
 
