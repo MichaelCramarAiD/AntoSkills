@@ -34,7 +34,7 @@ const ROOT_MARKERS = [
  */
 export function normalizeInputPath(input: string): string {
     if (process.platform !== "win32") return input;
-    let p = input.trim();
+    const p = input.trim();
     if (!p) return p;
 
     // Already a Windows absolute path ("D:\..." or "D:/...") or a UNC path ("\\server\share").
@@ -67,7 +67,7 @@ export function normalizeInputPath(input: string): string {
 export function findProjectRoot(start: string = process.cwd()): string {
     let dir = path.resolve(normalizeInputPath(start));
     // Walk up to the filesystem root.
-    // eslint-disable-next-line no-constant-condition
+     
     while (true) {
         for (const marker of ROOT_MARKERS) {
             if (fs.existsSync(path.join(dir, marker))) {

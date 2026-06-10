@@ -80,6 +80,34 @@ function isScript(file: SkillFile): boolean {
     return SCRIPT_EXT.test(file.path) || file.path.startsWith("scripts/");
 }
 
+/**
+ * Produce a normalized view of file content that defeats common evasion tricks, so the pattern
+ * rules can't be dodged by breaking up keywords. This is heuristic — it widens coverage, it isn't
+ * a guarantee. Rules are tested against BOTH the raw and normalized text.
+ *
+ * Normalizations:
+ *  - shell line-continuations: "\" + newline  ->  removed (re-joins split tokens)
+ *  - intra-token quotes/backticks: cu"r"l, cu`r`l, cu''rl  ->  curl
+ *  - backslash-escaped chars inside words: c\u\r\l, cur\l  ->  curl
+ *  - collapse whitespace runs to single spaces
+ */
+export function normalizeForScan(content: string): string {
+    return content
+        // join shell line continuations
+        .replace(/\\\r?\n/g, "")
+        // drop quotes/backticks that sit between word characters (token-splitting evasion)
+        .replace(/(\w)["'`]+(?=\w)/g, "$1")
+        // drop backslashes that escape a word char (e.g. cur\l -> curl), but keep path separators
+        .replace(/\\(\w)/g, "$1")
+        // collapse whitespace
+        .replace(/[ \t]+/g, " ");
+}
+
+/** Test a rule against both raw and normalized content. */
+function ruleMatches(rule: Rule, raw: string, normalized: string): boolean {
+    return rule.pattern.test(raw) || rule.pattern.test(normalized);
+}
+
 /** Detect a long opaque base64/hex blob (obfuscated payload heuristic). */
 function hasLongOpaqueBlob(content: string): boolean {
     // A single token of base64/hex >= 200 chars with no whitespace.
@@ -110,18 +138,21 @@ export function scanSkill(skill: ResolvedSkill): ScanReport {
         });
     }
 
-    // 2. Pattern rules over text files.
+    // 2. Pattern rules over text files (raw + normalized to defeat token-splitting evasion).
     for (const file of skill.files) {
         if (file.binary || !file.content) continue;
         const script = isScript(file);
+        const normalized = normalizeForScan(file.content);
         for (const rule of RULES) {
             if (rule.scriptsOnly && !script) continue;
-            if (rule.pattern.test(file.content)) {
+            if (ruleMatches(rule, file.content, normalized)) {
+                // Prefer evidence from whichever view matched, falling back to normalized.
+                const ev = evidence(file.content, rule.pattern) || evidence(normalized, rule.pattern);
                 flags.push({
                     rule: rule.rule,
                     severity: rule.severity,
                     file: file.path,
-                    message: `${rule.message} (e.g. "${evidence(file.content, rule.pattern)}")`,
+                    message: `${rule.message} (e.g. "${ev}")`,
                 });
             }
         }
@@ -137,7 +168,7 @@ export function scanSkill(skill: ResolvedSkill): ScanReport {
 
     // 3. Over-broad permissions declared in SKILL.md frontmatter.
     const allowed = skill.skillMd?.frontmatter["allowed-tools"];
-    if (allowed && /(^|[\s,\[])\*([\s,\]]|$)/.test(allowed)) {
+    if (allowed && /(^|[\s,[])\*([\s,\]]|$)/.test(allowed)) {
         flags.push({
             rule: "broad-permissions",
             severity: "medium",

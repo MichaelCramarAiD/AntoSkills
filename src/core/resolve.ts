@@ -12,6 +12,8 @@ import { fetchBlobText, listTree, resolveSha } from "../util/gh.js";
 /** Cap to guard against absurdly large skill dirs (defense in depth; skills are small). */
 const MAX_FILES = 200;
 const MAX_TOTAL_BYTES = 10 * 1024 * 1024; // 10 MiB (some skills bundle larger references/assets)
+/** Max concurrent blob fetches — fast but polite to the GitHub API. */
+const BLOB_CONCURRENCY = 5;
 
 /** Normalize a repo subpath: strip leading/trailing slashes. */
 function normalizeDir(p: string): string {
@@ -67,22 +69,23 @@ export async function resolveSkill(entry: IndexEntry, refOverride?: string): Pro
         throw new Error(`Skill "${entry.id}" has ${blobs.length} files (> ${MAX_FILES}); refusing.`);
     }
 
-    let total = 0;
-    const files: SkillFile[] = [];
-    for (const b of blobs) {
+    // Size check up-front from the tree's own metadata — fail fast without fetching any blob.
+    const totalSize = blobs.reduce((sum, b) => sum + (b.size ?? 0), 0);
+    if (totalSize > MAX_TOTAL_BYTES) {
+        throw new Error(`Skill "${entry.id}" exceeds ${MAX_TOTAL_BYTES} bytes; refusing.`);
+    }
+
+    // Fetch blob contents concurrently (bounded pool) — much faster for multi-file skills.
+    const files: SkillFile[] = await mapPool(blobs, BLOB_CONCURRENCY, async (b) => {
         const rel = b.path.slice(prefix.length) || b.path.split("/").pop()!;
-        total += b.size ?? 0;
-        if (total > MAX_TOTAL_BYTES) {
-            throw new Error(`Skill "${entry.id}" exceeds ${MAX_TOTAL_BYTES} bytes; refusing.`);
-        }
         const text = await fetchBlobText(repo, b.sha);
-        files.push({
+        return {
             path: rel,
             content: text ?? "",
             size: b.size ?? (text ? Buffer.byteLength(text) : 0),
             binary: text === null,
-        });
-    }
+        };
+    });
 
     // Sort for stable hashing/display.
     files.sort((a, b) => a.path.localeCompare(b.path));
@@ -96,4 +99,22 @@ export async function resolveSkill(entry: IndexEntry, refOverride?: string): Pro
         files,
         skillMd,
     };
+}
+
+/**
+ * Run `fn` over `items` with at most `concurrency` in flight at once, preserving input order in
+ * the result. A small bounded pool: faster than serial, but polite to the GitHub API.
+ */
+async function mapPool<T, R>(items: T[], concurrency: number, fn: (item: T, index: number) => Promise<R>): Promise<R[]> {
+    const results = new Array<R>(items.length);
+    let next = 0;
+    const workers = Array.from({ length: Math.min(concurrency, items.length) }, async () => {
+        while (true) {
+            const i = next++;
+            if (i >= items.length) break;
+            results[i] = await fn(items[i]!, i);
+        }
+    });
+    await Promise.all(workers);
+    return results;
 }

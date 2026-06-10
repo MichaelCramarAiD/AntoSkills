@@ -320,7 +320,7 @@ export async function update(opts: { projectRoot?: string; id: string; toRef?: s
     }
     const outcome = materialize(root, resolved, existing.targets, dirName, opts.linkMode);
     const oldHex = hashFromIntegrity(existing.integrity);
-    let newLock = setLockEntry(lock, opts.id, {
+    const newLock = setLockEntry(lock, opts.id, {
         source: resolved.source,
         integrity: outcome.integrity,
         targets: existing.targets,
