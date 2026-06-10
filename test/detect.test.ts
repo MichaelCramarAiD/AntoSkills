@@ -1,4 +1,6 @@
 import { describe, it, expect } from "vitest";
+import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { detectProject } from "../src/core/detect.js";
@@ -29,9 +31,24 @@ describe("detectProject", () => {
     });
 
     it("returns a generic fingerprint with a note when nothing is recognized", () => {
-        const fp = detectProject(here); // the test dir itself has no manifest at its root marker
-        // root resolves upward to the project; just assert the shape is sane
-        expect(Array.isArray(fp.tags)).toBe(true);
-        expect(typeof fp.root).toBe("string");
+        // An empty temp dir with NO root markers in it (or in any tmpdir ancestor):
+        // findProjectRoot finds nothing walking up, so it falls back to the start dir itself,
+        // and detection yields a genuinely empty fingerprint plus the generic-signal note.
+        const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "anto-detect-"));
+        try {
+            const fp = detectProject(tmp);
+            expect(typeof fp.root).toBe("string");
+            expect(fp.root).toBe(path.resolve(tmp)); // did NOT walk up to some ancestor project
+            expect(Array.isArray(fp.tags)).toBe(true);
+            expect(fp.languages).toEqual([]);
+            expect(fp.frameworks).toEqual([]);
+            expect(fp.packageManagers).toEqual([]);
+            expect(fp.tags).toEqual([]);
+            expect(fp.signals).toEqual([
+                "no recognized manifest found; recommendations will be generic",
+            ]);
+        } finally {
+            fs.rmSync(tmp, { recursive: true, force: true });
+        }
     });
 });

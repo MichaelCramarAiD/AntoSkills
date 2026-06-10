@@ -1,0 +1,12 @@
+{
+  // Type-checks src AND test together (CI runs: npx tsc -p tsconfig.test.json --noEmit).
+  // The base config's rootDir/outDir are emit concerns; noEmit makes them irrelevant,
+  // but rootDir must still be widened so test/ files are "under" it.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "rootDir": "."
+  },
+  "include": ["src", "test"],
+  "exclude": ["node_modules", "dist"]
+}

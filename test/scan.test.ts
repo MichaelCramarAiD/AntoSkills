@@ -78,6 +78,15 @@ describe("scanSkill", () => {
     });
 
     it("does not double-count the same rule across multiple files", () => {
+        // ONE .py file with one risky line fires exactly two rules:
+        //   contains-scripts (low, weight 8) + shell-out (medium, weight 20) => riskScore 28.
+        const one = scanSkill(skill([{ path: "a.py", content: "import subprocess" }]));
+        expect(one.redFlags.map((f) => f.rule).sort()).toEqual(["contains-scripts", "shell-out"]);
+        expect(one.riskScore).toBe(28);
+
+        // The SAME rule firing in TWO files is reported per file (one evidence flag each), but
+        // the documented dedupe semantics cap each rule's score contribution to one occurrence,
+        // so the total is exactly identical to the single-file score.
         const r = scanSkill(
             skill([
                 { path: "a.py", content: "import subprocess" },
@@ -85,8 +94,11 @@ describe("scanSkill", () => {
             ]),
         );
         const shellOuts = r.redFlags.filter((f) => f.rule === "shell-out");
-        // both files flagged, but score counts the rule once — assert at least flagged
         expect(shellOuts.length).toBeGreaterThanOrEqual(1);
+        expect(shellOuts.length).toBe(2); // flagged once per file for review...
+        expect(shellOuts.map((f) => f.file).sort()).toEqual(["a.py", "b.py"]);
+        expect(r.riskScore).toBe(28); // ...but the rule's weight is counted once
+        expect(r.riskScore).toBe(one.riskScore);
         expect(r.riskScore).toBeLessThanOrEqual(100);
     });
 });

@@ -68,6 +68,95 @@ describe("store + link (real filesystem)", () => {
         }
     });
 
+    it("unlinkSkill removes the materialization but NEVER deletes the store contents through the link", () => {
+        const home = fs.mkdtempSync(path.join(os.tmpdir(), "anto-home3-"));
+        const proj = fs.mkdtempSync(path.join(os.tmpdir(), "anto-proj3-"));
+        const prevHome = process.env.ANTOSKILL_HOME;
+        process.env.ANTOSKILL_HOME = home;
+        try {
+            const { dir } = writeToStore(makeSkill());
+            const skillsDir = path.join(proj, ".claude", "skills");
+            linkSkill(dir, skillsDir, "demo");
+            const through = path.join(skillsDir, "demo", "SKILL.md");
+            expect(fs.existsSync(through)).toBe(true);
+
+            unlinkSkill(skillsDir, "demo");
+            expect(fs.existsSync(path.join(skillsDir, "demo"))).toBe(false);
+
+            // The regression this guards: unlink must remove only the link/junction node,
+            // never recurse through it into the store and delete user data.
+            expect(fs.existsSync(path.join(dir, "SKILL.md"))).toBe(true);
+            expect(fs.existsSync(path.join(dir, "scripts", "run.sh"))).toBe(true);
+            expect(fs.readFileSync(path.join(dir, "SKILL.md"), "utf8")).toContain("name: demo");
+        } finally {
+            if (prevHome === undefined) delete process.env.ANTOSKILL_HOME;
+            else process.env.ANTOSKILL_HOME = prevHome;
+            fs.rmSync(home, { recursive: true, force: true });
+            fs.rmSync(proj, { recursive: true, force: true });
+        }
+    });
+
+    it("linkSkill is idempotent: linking twice over an existing materialization still reads through", () => {
+        const home = fs.mkdtempSync(path.join(os.tmpdir(), "anto-home4-"));
+        const proj = fs.mkdtempSync(path.join(os.tmpdir(), "anto-proj4-"));
+        const prevHome = process.env.ANTOSKILL_HOME;
+        process.env.ANTOSKILL_HOME = home;
+        try {
+            const { dir } = writeToStore(makeSkill());
+            const skillsDir = path.join(proj, ".claude", "skills");
+            const first = linkSkill(dir, skillsDir, "demo");
+            const second = linkSkill(dir, skillsDir, "demo");
+            expect(["junction", "symlink", "copy"]).toContain(second.linkType);
+            expect(second.linkType).toBe(first.linkType);
+            expect(second.linkPath).toBe(first.linkPath);
+
+            const through = path.join(skillsDir, "demo", "SKILL.md");
+            expect(fs.readFileSync(through, "utf8")).toContain("name: demo");
+            expect(fs.readFileSync(path.join(skillsDir, "demo", "scripts", "run.sh"), "utf8")).toBe("echo hi\n");
+            expect(resolveLink(skillsDir, "demo").kind).toBe(second.linkType);
+
+            // Re-linking must not have damaged the store either.
+            expect(fs.existsSync(path.join(dir, "SKILL.md"))).toBe(true);
+        } finally {
+            if (prevHome === undefined) delete process.env.ANTOSKILL_HOME;
+            else process.env.ANTOSKILL_HOME = prevHome;
+            fs.rmSync(home, { recursive: true, force: true });
+            fs.rmSync(proj, { recursive: true, force: true });
+        }
+    });
+
+    it("linkSkill replaces an existing real (copied) directory at the link path cleanly", () => {
+        const home = fs.mkdtempSync(path.join(os.tmpdir(), "anto-home5-"));
+        const proj = fs.mkdtempSync(path.join(os.tmpdir(), "anto-proj5-"));
+        const prevHome = process.env.ANTOSKILL_HOME;
+        process.env.ANTOSKILL_HOME = home;
+        try {
+            const { dir } = writeToStore(makeSkill());
+            const skillsDir = path.join(proj, ".claude", "skills");
+
+            // Pre-create a genuine directory (as a previous 'copy' materialization would be)
+            // containing a stale file that must not survive the re-link.
+            const linkPath = path.join(skillsDir, "demo");
+            fs.mkdirSync(path.join(linkPath, "nested"), { recursive: true });
+            fs.writeFileSync(path.join(linkPath, "stale.txt"), "old\n");
+            fs.writeFileSync(path.join(linkPath, "nested", "deep.txt"), "old\n");
+
+            const res = linkSkill(dir, skillsDir, "demo");
+            expect(["junction", "symlink", "copy"]).toContain(res.linkType);
+
+            // Stale content is gone; the store's content reads through.
+            expect(fs.existsSync(path.join(linkPath, "stale.txt"))).toBe(false);
+            expect(fs.existsSync(path.join(linkPath, "nested"))).toBe(false);
+            expect(fs.readFileSync(path.join(linkPath, "SKILL.md"), "utf8")).toContain("name: demo");
+            expect(resolveLink(skillsDir, "demo").kind).toBe(res.linkType);
+        } finally {
+            if (prevHome === undefined) delete process.env.ANTOSKILL_HOME;
+            else process.env.ANTOSKILL_HOME = prevHome;
+            fs.rmSync(home, { recursive: true, force: true });
+            fs.rmSync(proj, { recursive: true, force: true });
+        }
+    });
+
     it("honors a preferred 'copy' link mode", () => {
         const home = fs.mkdtempSync(path.join(os.tmpdir(), "anto-home2-"));
         const proj = fs.mkdtempSync(path.join(os.tmpdir(), "anto-proj2-"));
