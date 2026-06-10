@@ -14,6 +14,10 @@ const FILES = {
     "engineering/skills/demo/scripts/run.sh": "#!/bin/bash\necho hello\n",
     "engineering/skills/demo/references/notes.md": "Some notes.\n",
     "engineering/skills/demo2/SKILL.md": "---\nname: demo2\ndescription: A second demo skill.\n---\nDo another thing.\n",
+    // Two skills whose source paths share the SAME last segment ("code-review") but are different
+    // skills — used to prove install uses the unique id as the directory name (no collision).
+    "vendora/code-review/SKILL.md": "---\nname: code-review\ndescription: Vendor A review.\n---\nA reviews.\n",
+    "vendorb/code-review/SKILL.md": "---\nname: code-review\ndescription: Vendor B review.\n---\nB reviews.\n",
 };
 // blob sha -> content (sha values are arbitrary but must be stable + unique)
 const BLOBS = {};
@@ -75,6 +79,22 @@ fs.writeFileSync(
                 tags: ["python"],
                 signals: { stars: 80 },
             },
+            {
+                id: "review-a",
+                name: "code-review",
+                description: "Vendor A review.",
+                source: { type: "github", repo: FIXTURE_REPO, path: "vendora/code-review", ref: "main" },
+                tags: ["typescript"],
+                signals: { stars: 70 },
+            },
+            {
+                id: "review-b",
+                name: "code-review",
+                description: "Vendor B review.",
+                source: { type: "github", repo: FIXTURE_REPO, path: "vendorb/code-review", ref: "main" },
+                tags: ["typescript"],
+                signals: { stars: 70 },
+            },
         ],
     }),
 );
@@ -118,6 +138,18 @@ try {
     hr("allow-list enforcement");
     const bad = await install({ projectRoot: proj, skills: [{ id: "not-in-index" }], targets: ["claude"] });
     check(bad.results[0].status === "error" && /not in the skills index/.test(bad.results[0].reason), "unknown id rejected (allow-list)");
+
+    hr("name collision (different ids, same path last-segment)");
+    const coll = await install({ projectRoot: proj, skills: [{ id: "review-a" }, { id: "review-b" }], targets: ["claude"], allowOverflow: true });
+    check(coll.results.every((r) => r.status === "installed"), "both colliding skills installed");
+    const dirA = path.join(proj, ".claude", "skills", "review-a", "SKILL.md");
+    const dirB = path.join(proj, ".claude", "skills", "review-b", "SKILL.md");
+    check(fs.existsSync(dirA) && fs.existsSync(dirB), "each lands in its own id-named directory");
+    check(fs.readFileSync(dirA, "utf8").includes("Vendor A") && fs.readFileSync(dirB, "utf8").includes("Vendor B"), "no clobber — each dir has its own content");
+    // Removing one must not affect the other.
+    remove(proj, "review-a");
+    check(!fs.existsSync(dirA) && fs.existsSync(dirB), "removing one colliding skill leaves the other intact");
+    remove(proj, "review-b");
 
     hr("install cap (token-budget guard)");
     // Cap the project at 1 skill; demo is already installed, so any new id must be refused.

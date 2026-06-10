@@ -15,6 +15,7 @@ import type {
     IndexEntry,
     LinkType,
     Lockfile,
+    LockEntry,
     ProjectFingerprint,
     Recommendation,
     ResolvedSkill,
@@ -113,7 +114,7 @@ export function doctor(projectRoot?: string): DoctorReport {
         } else if (!verifyStoreEntry(hex)) {
             issues.push(`store integrity mismatch for "${id}"`);
         }
-        const name = e.source.path.split("/").pop()!;
+        const name = lockedDirName(id, e);
         for (const t of e.targets) {
             const r = resolveLink(skillsDir(root, t), name);
             if (r.kind === "missing") issues.push(`link missing for "${id}" in ${t} (run sync)`);
@@ -199,13 +200,15 @@ export async function install(req: InstallRequest): Promise<{ root: string; resu
                 continue;
             }
 
-            const outcome = materialize(root, resolved, targets, req.linkMode);
+            const dirName = installDirName(id);
+            const outcome = materialize(root, resolved, targets, dirName, req.linkMode);
             lock = setLockEntry(lock, id, {
                 source: resolved.source,
                 integrity: outcome.integrity,
                 targets,
                 linkType: outcome.linkType,
                 installedAt: nowIso(),
+                name: dirName,
             });
             results.push({ id, status: "installed", sha: resolved.source.sha, integrity: outcome.integrity, targets, linkType: outcome.linkType, scan });
         } catch (err) {
@@ -228,7 +231,7 @@ export function remove(projectRoot: string | undefined, id: string): { root: str
     const entry = lock.skills[id];
     if (!entry) return { root, outcome: { id, status: "not-found" } };
 
-    const name = entry.source.path.split("/").pop()!;
+    const name = lockedDirName(id, entry);
     for (const t of entry.targets) {
         unlinkSkill(skillsDir(root, t), name);
     }
@@ -283,7 +286,7 @@ export async function sync(opts: { projectRoot?: string; linkMode?: LinkType | "
 
             for (const t of e.targets) {
                 ensureSkillsDirGitignore(root, t);
-                linkSkill(storeDirForHash(hex), skillsDir(root, t), e.source.path.split("/").pop()!, opts.linkMode === "auto" ? undefined : opts.linkMode ?? e.linkType);
+                linkSkill(storeDirForHash(hex), skillsDir(root, t), lockedDirName(id, e), resolveLinkMode(opts.linkMode, e.linkType));
             }
             results.push({ id, status: refetched ? "refetched" : "ok" });
         } catch (err) {
@@ -309,7 +312,13 @@ export async function update(opts: { projectRoot?: string; id: string; toRef?: s
     if (scan.requiresAcknowledgement && !opts.acknowledgeRisk) {
         return { root, outcome: { id: opts.id, status: "refused", sha: resolved.source.sha, scan, reason: `New version risk score ${scan.riskScore} ≥ threshold; re-run with acknowledgeRisk:true.` } };
     }
-    const outcome = materialize(root, resolved, existing.targets, opts.linkMode);
+    const dirName = installDirName(opts.id);
+    const oldName = lockedDirName(opts.id, existing);
+    // If an older lockfile used a path-segment name, remove that stale link before re-materializing.
+    if (oldName !== dirName) {
+        for (const t of existing.targets) unlinkSkill(skillsDir(root, t), oldName);
+    }
+    const outcome = materialize(root, resolved, existing.targets, dirName, opts.linkMode);
     const oldHex = hashFromIntegrity(existing.integrity);
     let newLock = setLockEntry(lock, opts.id, {
         source: resolved.source,
@@ -317,6 +326,7 @@ export async function update(opts: { projectRoot?: string; id: string; toRef?: s
         targets: existing.targets,
         linkType: outcome.linkType,
         installedAt: nowIso(),
+        name: dirName,
     });
     writeLock(root, newLock);
     if (oldHex !== hashFromIntegrity(outcome.integrity)) gcStore(newLock, oldHex);
@@ -424,13 +434,39 @@ function requireEntry(entries: IndexEntry[], id: string): IndexEntry {
     return e;
 }
 
-function materialize(root: string, resolved: ResolvedSkill, targets: TargetTool[], linkMode?: LinkType | "auto"): { integrity: string; linkType: LinkType } {
+/**
+ * The directory name a skill is materialized as. Uses the skill's unique id (sanitized to a safe
+ * filesystem name) so two skills whose source paths end in the same segment never collide.
+ */
+function installDirName(id: string): string {
+    const safe = id
+        .replace(/[^A-Za-z0-9._-]/g, "-")
+        .replace(/^\.+/, "") // no leading dots (avoid "." / ".." / hidden)
+        .replace(/^-+|-+$/g, "");
+    return safe || "skill";
+}
+
+/**
+ * Resolve the on-disk directory name for an already-installed skill: prefer the name recorded in
+ * the lockfile (new installs), falling back to the source path's last segment for older lockfiles
+ * written before the `name` field existed.
+ */
+function lockedDirName(id: string, entry: LockEntry): string {
+    return entry.name ?? entry.source.path.split("/").pop() ?? installDirName(id);
+}
+
+/** Resolve the link mode to pass to linkSkill: explicit mode, or undefined for "auto". */
+function resolveLinkMode(linkMode: LinkType | "auto" | undefined, fallback?: LinkType): LinkType | undefined {
+    if (linkMode === "auto") return undefined;
+    return linkMode ?? fallback;
+}
+
+function materialize(root: string, resolved: ResolvedSkill, targets: TargetTool[], name: string, linkMode?: LinkType | "auto"): { integrity: string; linkType: LinkType } {
     const { hashHex } = writeToStore(resolved);
     const integrity = `sha256-${hashHex}`;
-    const name = resolved.source.path.split("/").pop()!;
     let linkType: LinkType = "copy";
     for (const t of targets) {
-        const res = linkSkill(storeDirForHash(hashHex), skillsDir(root, t), name, linkMode === "auto" ? undefined : linkMode);
+        const res = linkSkill(storeDirForHash(hashHex), skillsDir(root, t), name, resolveLinkMode(linkMode));
         linkType = res.linkType;
     }
     return { integrity, linkType };

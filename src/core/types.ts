@@ -147,6 +147,13 @@ export interface LockEntry {
     targets: TargetTool[];
     linkType: LinkType;
     installedAt: string;
+    /**
+     * The directory name this skill was materialized as under `.claude/skills` / `.agents/skills`.
+     * Always the (unique) skill id for installs made by this version, so two skills whose source
+     * paths share a last segment can't collide. Optional for backward compatibility with older
+     * lockfiles, where it's derived from the source path's last segment.
+     */
+    name?: string;
 }
 
 /** The skills.lock document (committed to git). */
