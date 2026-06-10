@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { readLock, writeLock, emptyLock, setLockEntry, removeLockEntry } from "../src/core/lock.js";
 import type { LockEntry } from "../src/core/types.js";
+import { LOCKFILE_VERSION } from "../src/core/types.js";
 
 function tmpProject(): string {
     return fs.mkdtempSync(path.join(os.tmpdir(), "anto-lock-"));
@@ -23,7 +24,7 @@ describe("lockfile", () => {
         try {
             const lock = readLock(root);
             expect(lock.skills).toEqual({});
-            expect(lock.lockfileVersion).toBe(1);
+            expect(lock.lockfileVersion).toBe(LOCKFILE_VERSION);
         } finally {
             fs.rmSync(root, { recursive: true, force: true });
         }

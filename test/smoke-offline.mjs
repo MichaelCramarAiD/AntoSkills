@@ -147,9 +147,9 @@ try {
     check(fs.existsSync(dirA) && fs.existsSync(dirB), "each lands in its own id-named directory");
     check(fs.readFileSync(dirA, "utf8").includes("Vendor A") && fs.readFileSync(dirB, "utf8").includes("Vendor B"), "no clobber — each dir has its own content");
     // Removing one must not affect the other.
-    remove(proj, "review-a");
+    await remove(proj, "review-a");
     check(!fs.existsSync(dirA) && fs.existsSync(dirB), "removing one colliding skill leaves the other intact");
-    remove(proj, "review-b");
+    await remove(proj, "review-b");
 
     hr("install cap (token-budget guard)");
     // Cap the project at 1 skill; demo is already installed, so any new id must be refused.
@@ -198,7 +198,7 @@ try {
     const afterBroken = listInstalled(proj).installed.map((s) => s.id);
     check(afterBroken.includes("demo"), "previously-active skill survives a failed activation");
     // Clean up the partial install of review-a so later steps are tidy.
-    if (afterBroken.includes("review-a")) remove(proj, "review-a");
+    if (afterBroken.includes("review-a")) await remove(proj, "review-a");
 
     hr("sync (store warm)");
     const sy = await sync({ projectRoot: proj });
@@ -218,7 +218,7 @@ try {
     check(dr.issues.length === 0, "doctor clean");
 
     hr("remove");
-    const rm = remove(proj, "demo");
+    const rm = await remove(proj, "demo");
     check(rm.outcome.status === "removed" && !fs.existsSync(through), "removed + link gone");
     check(Object.keys(JSON.parse(fs.readFileSync(path.join(proj, "skills.lock"), "utf8")).skills).length === 0, "lock emptied");
 

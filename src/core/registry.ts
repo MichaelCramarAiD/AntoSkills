@@ -12,7 +12,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { antoskillHome, ensureDir } from "../util/paths.js";
+import { antoskillHome, ensureDir, normalizeInputPath, writeFileAtomic } from "../util/paths.js";
 import type { IndexEntry, ProjectFingerprint, QualitySignals, Recommendation, SkillIndex } from "./types.js";
 
 /** Scoring weights (sum need not be 1; the score is normalized to 0–100 at the end). */
@@ -41,26 +41,37 @@ function seedIndexPath(): string {
 const INDEX_FETCH_TIMEOUT_MS = Number.parseInt(process.env.ANTOSKILL_INDEX_TIMEOUT_MS ?? "10000", 10);
 const INDEX_CACHE_TTL_MS = Number.parseInt(process.env.ANTOSKILL_INDEX_TTL_MS ?? "900000", 10); // 15 min
 
-/** In-memory cache for the current process (avoids refetching on every recommend call). */
-let memoCache: { at: number; index: SkillIndex } | null = null;
+/** In-memory cache for the current process, keyed by the URL that produced it. */
+let memoCache: { at: number; url: string; index: SkillIndex } | null = null;
 
 /** On-disk cache of the last successfully-fetched remote index (survives across runs). */
 function indexCachePath(): string {
     return path.join(antoskillHome(), "index-cache.json");
 }
 
-function readDiskCache(): SkillIndex | null {
+/** Disk cache document — the source URL is recorded so a cache from URL A never serves URL B. */
+interface DiskCache {
+    url: string;
+    savedAt: string;
+    index: SkillIndex;
+}
+
+function readDiskCache(url: string): DiskCache | null {
     try {
-        return validateIndex(JSON.parse(fs.readFileSync(indexCachePath(), "utf8")));
+        const data = JSON.parse(fs.readFileSync(indexCachePath(), "utf8")) as Partial<DiskCache>;
+        // Legacy/foreign cache shapes (or a cache from a different URL) are ignored.
+        if (!data || typeof data.url !== "string" || data.url !== url || !data.index) return null;
+        return { url: data.url, savedAt: data.savedAt ?? "", index: validateIndex(data.index) };
     } catch {
         return null;
     }
 }
 
-function writeDiskCache(index: SkillIndex): void {
+function writeDiskCache(url: string, index: SkillIndex): void {
     try {
         ensureDir(antoskillHome());
-        fs.writeFileSync(indexCachePath(), JSON.stringify(index));
+        const doc: DiskCache = { url, savedAt: new Date().toISOString(), index };
+        writeFileAtomic(indexCachePath(), JSON.stringify(doc));
     } catch {
         /* cache write is best-effort */
     }
@@ -90,28 +101,34 @@ export async function loadIndex(): Promise<SkillIndex> {
     const url = process.env.ANTOSKILL_INDEX_URL;
 
     if (url && /^https?:\/\//.test(url)) {
-        // Serve from the in-memory cache if it's still fresh.
-        if (memoCache && Date.now() - memoCache.at < INDEX_CACHE_TTL_MS) {
+        // Serve from the in-memory cache only if it's fresh AND came from the same URL.
+        if (memoCache && memoCache.url === url && Date.now() - memoCache.at < INDEX_CACHE_TTL_MS) {
             return memoCache.index;
         }
         try {
             const index = await fetchRemoteIndex(url);
-            memoCache = { at: Date.now(), index };
-            writeDiskCache(index);
+            memoCache = { at: Date.now(), url, index };
+            writeDiskCache(url, index);
             return index;
         } catch (err) {
             // Remote failed — degrade gracefully rather than break recommend.
-            if (memoCache) return memoCache.index;
-            const disk = readDiskCache();
-            if (disk) return disk;
+            if (memoCache && memoCache.url === url) return memoCache.index;
+            const disk = readDiskCache(url);
+            if (disk) {
+                process.stderr.write(
+                    `antoskill: remote index unavailable (${(err as Error).message}); ` +
+                        `using cached copy of ${url} from ${disk.savedAt || "an earlier run"}.\n`,
+                );
+                return disk.index;
+            }
             process.stderr.write(`antoskill: remote index unavailable (${(err as Error).message}); using bundled seed.\n`);
             return validateIndex(JSON.parse(fs.readFileSync(seedIndexPath(), "utf8")));
         }
     }
 
     if (url) {
-        // Local file path.
-        return validateIndex(JSON.parse(fs.readFileSync(path.resolve(url), "utf8")));
+        // Local file path (absolute or relative; MSYS-style "/d/..." is normalized on Windows).
+        return validateIndex(JSON.parse(fs.readFileSync(path.resolve(normalizeInputPath(url)), "utf8")));
     }
 
     return validateIndex(JSON.parse(fs.readFileSync(seedIndexPath(), "utf8")));

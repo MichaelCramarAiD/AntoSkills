@@ -90,8 +90,14 @@ export interface Recommendation {
 export interface SkillFile {
     /** Path relative to the skill directory root, POSIX-style. */
     path: string;
-    /** UTF-8 text content. Binary blobs are flagged and not decoded as text. */
+    /** UTF-8 text content. Empty for binary blobs (see contentBase64). */
     content: string;
+    /**
+     * Base64 of the raw bytes, present only when `binary` is true. Binary files (fonts, images)
+     * must round-trip through the store and the integrity hash byte-for-byte; only the text
+     * scanner ignores them.
+     */
+    contentBase64?: string;
     /** Size in bytes. */
     size: number;
     /** True if the blob looked binary (content is empty / not used for scanning). */
@@ -162,7 +168,12 @@ export interface Lockfile {
     skills: Record<string, LockEntry>;
 }
 
-export const LOCKFILE_VERSION = 1;
+/**
+ * Version 2: content hashes switched from locale-dependent localeCompare ordering to bytewise
+ * path ordering, and binary file bytes are now included in the hash — both change integrity
+ * values, so v1 lockfiles must be regenerated (delete skills.lock and reinstall).
+ */
+export const LOCKFILE_VERSION = 2;
 export const INDEX_VERSION = 1;
 
 /** Risk score at/above which install refuses without explicit acknowledgement. */

@@ -118,3 +118,39 @@ export function ensureDir(dir: string): string {
     fs.mkdirSync(dir, { recursive: true });
     return dir;
 }
+
+/**
+ * Write a file atomically: write a sibling temp file, then rename it over the destination.
+ * A crash mid-write can never leave a truncated skills.lock / profiles / cache file behind.
+ *
+ * renameSync is atomic-replace on POSIX and on Windows (MoveFileEx with REPLACE_EXISTING).
+ * On Windows the rename can transiently fail when the destination is held open (antivirus,
+ * another process), so we retry briefly. The fallback NEVER deletes the destination first —
+ * a last-resort in-place overwrite leaves the file with either the old or the new bytes, never
+ * absent — and the temp file is always cleaned up.
+ */
+export function writeFileAtomic(p: string, data: string): void {
+    const tmp = `${p}.tmp-${process.pid}-${Date.now().toString(36)}`;
+    fs.writeFileSync(tmp, data);
+    try {
+        for (let attempt = 0; ; attempt++) {
+            try {
+                fs.renameSync(tmp, p);
+                return;
+            } catch (err) {
+                if (attempt >= 5) {
+                    // Give up on the atomic path. Overwrite in place from the temp bytes so the
+                    // destination always ends up present and correct (loses atomicity, not data).
+                    fs.writeFileSync(p, data);
+                    return;
+                }
+                // Brief synchronous backoff for a transient Windows lock on the destination.
+                const until = Date.now() + 20 * (attempt + 1);
+                while (Date.now() < until) { /* spin briefly */ }
+                void err;
+            }
+        }
+    } finally {
+        if (fs.existsSync(tmp)) fs.rmSync(tmp, { force: true });
+    }
+}

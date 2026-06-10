@@ -196,7 +196,7 @@ export function registerTools(server: McpServer): void {
             annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
         },
         guard(async ({ projectRoot, id }) => {
-            const { root, outcome } = remove(projectRoot, id);
+            const { root, outcome } = await remove(projectRoot, id);
             return ok(outcome.status === "removed" ? `Removed ${id} from ${root}.` : `${id} was not installed.`, { root, outcome } as unknown as Record<string, unknown>);
         }),
     );

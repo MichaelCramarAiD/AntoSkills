@@ -105,13 +105,16 @@ async function ghGet(url: string): Promise<unknown> {
     throw lastErr ?? new GitHubError(`Failed to fetch ${url} after ${MAX_RETRIES + 1} attempts`);
 }
 
-/** Split "owner/name" into its parts, validating shape. */
+/** Allowed charset for a repo owner/name segment — also keeps API URLs injection-free. */
+const REPO_PART = /^[A-Za-z0-9_.-]+$/;
+
+/** Split "owner/name" into its parts, validating shape and charset. */
 export function splitRepo(repo: string): { owner: string; name: string } {
     const parts = repo.split("/");
-    if (parts.length !== 2 || !parts[0] || !parts[1]) {
+    if (parts.length !== 2 || !REPO_PART.test(parts[0] ?? "") || !REPO_PART.test(parts[1] ?? "")) {
         throw new GitHubError(`Invalid repo "${repo}", expected "owner/name".`);
     }
-    return { owner: parts[0], name: parts[1] };
+    return { owner: parts[0]!, name: parts[1]! };
 }
 
 /**
@@ -154,8 +157,12 @@ export async function listTree(repo: string, sha: string): Promise<TreeItem[]> {
     return data.tree;
 }
 
-/** Fetch a single blob's UTF-8 content by blob SHA. Returns null for binary-looking blobs. */
-export async function fetchBlobText(repo: string, blobSha: string): Promise<string | null> {
+/**
+ * Fetch a single blob's raw bytes by blob SHA. `text` carries the UTF-8 decoding for text
+ * blobs and is null for binary-looking blobs (NUL byte present) — the scanner only reads
+ * text, but the store and the integrity hash need the real bytes either way.
+ */
+export async function fetchBlob(repo: string, blobSha: string): Promise<{ bytes: Buffer; text: string | null }> {
     const { owner, name } = splitRepo(repo);
     const data = (await ghGet(`${API}/repos/${owner}/${name}/git/blobs/${blobSha}`)) as {
         content?: string;
@@ -165,7 +172,10 @@ export async function fetchBlobText(repo: string, blobSha: string): Promise<stri
         throw new GitHubError(`Unexpected blob encoding for ${blobSha}.`);
     }
     const buf = Buffer.from(data.content, "base64");
-    // Treat blobs containing a NUL byte as binary; we don't decode them as text for scanning.
-    if (buf.includes(0)) return null;
-    return buf.toString("utf8");
+    return { bytes: buf, text: buf.includes(0) ? null : buf.toString("utf8") };
+}
+
+/** Fetch a single blob's UTF-8 content by blob SHA. Returns null for binary-looking blobs. */
+export async function fetchBlobText(repo: string, blobSha: string): Promise<string | null> {
+    return (await fetchBlob(repo, blobSha)).text;
 }

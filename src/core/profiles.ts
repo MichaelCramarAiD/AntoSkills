@@ -20,6 +20,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { writeFileAtomic } from "../util/paths.js";
 
 export interface ProfilesFile {
     /** Name of the currently-active profile, or null if none has been activated. */
@@ -60,7 +61,7 @@ export function writeProfiles(projectRoot: string, pf: ProfilesFile): void {
         active: pf.active ?? null,
         profiles: Object.fromEntries(Object.keys(pf.profiles).sort().map((k) => [k, pf.profiles[k]!])),
     };
-    fs.writeFileSync(profilesPath(projectRoot), JSON.stringify(ordered, null, 2) + "\n");
+    writeFileAtomic(profilesPath(projectRoot), JSON.stringify(ordered, null, 2) + "\n");
 }
 
 /** Get a profile's skill ids, or throw if it doesn't exist. */
