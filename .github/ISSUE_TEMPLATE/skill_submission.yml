@@ -1,0 +1,74 @@
+name: Skill submission
+description: Propose a skill for the curated index (index/skills.json).
+title: "[skill] "
+labels: ["index"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before submitting, please read the inclusion policy in **docs/INDEX.md**. The short
+        version: the source repo needs **≥ 100 GitHub stars** (or a verified owner), the skill
+        directory must contain a `SKILL.md`, and it must pass the static safety scan.
+
+        Prefer a direct PR? Edit `index/skills.json` yourself — `test/index-schema.test.ts`
+        validates it in CI. This form is for when you'd rather a maintainer do the wiring.
+  - type: input
+    id: repo
+    attributes:
+      label: GitHub repository
+      description: "`owner/name` of the repo that hosts the skill."
+      placeholder: "anthropics/skills"
+    validations:
+      required: true
+  - type: input
+    id: path
+    attributes:
+      label: Path to the skill directory
+      description: "The directory containing `SKILL.md`, relative to the repo root. Use `.` if `SKILL.md` is at the repo root."
+      placeholder: "skills/pdf"
+    validations:
+      required: true
+  - type: input
+    id: suggested-id
+    attributes:
+      label: Suggested index id
+      description: "Lowercase kebab-case, usually `<owner>-<skill-name>` (must be unique in the index)."
+      placeholder: "anthropic-pdf"
+    validations:
+      required: false
+  - type: textarea
+    id: why
+    attributes:
+      label: Why is this skill high quality?
+      description: What does it do well, who maintains it, does it ship tests/docs, what projects would it match?
+    validations:
+      required: true
+  - type: input
+    id: stars
+    attributes:
+      label: Repository star count
+      description: Approximate is fine. If under 100, explain in the field above why the owner should be considered verified.
+      placeholder: "940"
+    validations:
+      required: true
+  - type: input
+    id: license
+    attributes:
+      label: License
+      description: The skill repo's license (SPDX id if known).
+      placeholder: "MIT"
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: The directory contains a `SKILL.md` at the ref I'm proposing.
+          required: true
+        - label: It meets the quality gate (≥ 100 stars, or I'm proposing the owner as verified above).
+          required: true
+        - label: I previewed it (or read its files) and saw no high-risk behavior the scan would flag.
+          required: false
+        - label: I am the author/maintainer of this skill.
+          required: false

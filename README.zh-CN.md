@@ -6,6 +6,7 @@
 
 <p><strong>为你的项目发现合适的 skill、用安全扫描审核它们、并在 Claude Code 和 Codex 间钉死版本 —— 每次安装都由你拍板。</strong></p>
 
+[![CI](https://github.com/YforC/AntoSkills/actions/workflows/ci.yml/badge.svg)](https://github.com/YforC/AntoSkills/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-22c55e.svg)](./LICENSE)
 [![Node](https://img.shields.io/badge/Node-%E2%89%A520-339933.svg?logo=node.js&logoColor=white)](https://nodejs.org)
 [![MCP](https://img.shields.io/badge/Model%20Context%20Protocol-server-6366F1.svg)](https://modelcontextprotocol.io)
@@ -68,22 +69,29 @@ skill 很强，但手工管理很烦：你要在一堆仓库里翻找、分不�
 ```text
 你 ▸ 给这个项目推荐 skills
 
-  已检测   TypeScript · React · Vitest
-  匹配项   1. anthropic-frontend-design   ★ 命中：react、design
-           2. cypress-author              ★ 命中：testing、e2e
-           3. api-test-suite-builder       ★ 命中：testing、api
+  Project tags: typescript, react, vitest
+
+  • anthropic-frontend-design (score 88) — Produce distinctive, production-grade frontend UI
+      matched: react, frontend; repo: anthropics/skills
+  • cypress-author (score 81) — Author Cypress end-to-end tests (official Cypress AI toolkit)
+      matched: testing, e2e; repo: cypress-io/ai-toolkit
+  • api-test-suite-builder (score 74) — Generate comprehensive API test suites
+      matched: testing, api; repo: alirezarezvani/claude-skills
 
 你 ▸ 预览 cypress-author
 
-  cypress-author @ a1b2c3d  （由 main 解析得到）
-  SKILL.md · 3 个文件 · 安全扫描：干净 — 风险 0/100
+  cypress-author @ a1b2c3d4e5 (cypress-io/ai-toolkit)
+  SKILL.md: Cypress Author — Author Cypress end-to-end tests
+  Files (3): SKILL.md, scripts/scaffold.md, references/patterns.md
+  Risk score: 0 — no red flags
 
 你 ▸ 装上它
 
-  已钉死   a1b2c3d  →  skills.lock
-  已链接   .claude/skills/cypress-author
-  已链接   .agents/skills/cypress-author
+  Installed into /your/project:
+  ✓ cypress-author @ a1b2c3d4e5 → [claude,codex] (junction)
 ```
+
+> 提示行 `你 ▸` 是你用自然语言（中文也可以）发出的请求；缩进的部分是 antoskill 工具的真实输出（当前为英文）。
 
 只读步骤（`detect`、`recommend`、`preview`）无需批准；**安装**才是你的闸门。
 
@@ -110,6 +118,16 @@ skill 可以携带可执行脚本，所以 AntoSkills 把每次安装都当作�
 ## 安装
 
 需要 **Node ≥ 20**。下面是最短上手路径；完整的下载、配置与使用教程见 **[详细安装与使用教程](./docs/SETUP.zh-CN.md)**。
+
+> [!IMPORTANT]
+> **尚未发布到 npm。** 下面的 `npx -y antoskill` 写法是发布后的正式安装方式 —— 在包发布之前会失败。
+> 在那之前请从源码安装（完整说明见[教程第 5 节](./docs/SETUP.zh-CN.md#5-从源码安装开发)）：
+>
+> ```bash
+> git clone https://github.com/YforC/AntoSkills.git && cd AntoSkills
+> npm install && npm run build
+> claude mcp add antoskill -- node ./dist/index.js   # Codex：让 config.toml 指向 dist/index.js
+> ```
 
 ### Claude Code
 
@@ -281,7 +299,9 @@ npm run dev       # 以 stdio 本地运行服务
 
 ## 贡献
 
-欢迎贡献 —— 为索引补充高质量 skill、改进 tag 推断、增加目标工具。欢迎提 issue 或 PR。
+欢迎贡献 —— 为索引补充高质量 skill、改进 tag 推断、增加目标工具。请先读
+**[贡献指南](./CONTRIBUTING.md)**；想往索引提交 skill，见 **[docs/INDEX.md](./docs/INDEX.md)**。
+当然，直接提 issue 或 PR 也行。
 
 ## 许可证
 

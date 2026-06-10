@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Questions and ideas
+    url: https://github.com/YforC/AntoSkills/discussions
+    about: "Ask questions or discuss ideas. If Discussions is not enabled yet, open a regular issue at https://github.com/YforC/AntoSkills/issues instead."
+  - name: Security vulnerabilities (private)
+    url: https://github.com/YforC/AntoSkills/security/advisories/new
+    about: "Report vulnerabilities privately via GitHub security advisories - never in a public issue. See SECURITY.md."

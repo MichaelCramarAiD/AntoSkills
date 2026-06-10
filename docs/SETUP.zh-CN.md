@@ -81,11 +81,13 @@ claude mcp add antoskill \
   -- npx -y antoskill
 ```
 
-默认注册在**用户级**（你所有项目都可用）。只想作用于当前项目，加 `-s project`（会写一个可提交、可共享的
-`.mcp.json`）：
+默认注册在**本地级（local）** —— 只对你自己、且只在当前项目里生效。两个参数可以改变作用域：`-s user`
+注册为**用户级**，你的所有项目都可用；`-s project` 注册为**项目级**，会在项目根目录写一个可提交、可与
+团队共享的 `.mcp.json`：
 
 ```bash
-claude mcp add antoskill -s project -- npx -y antoskill
+claude mcp add antoskill -s user -- npx -y antoskill      # 所有项目可用
+claude mcp add antoskill -s project -- npx -y antoskill   # 可共享的 .mcp.json
 ```
 
 ### 方式 B —— `.mcp.json`（项目级，可共享）
@@ -206,7 +208,7 @@ npx -y antoskill
 | 环境变量 | 默认值 | 用途 |
 | --- | --- | --- |
 | `GITHUB_TOKEN` | *（无）* | 提升 GitHub API 限速（60 → 5,000 次/小时）并支持私有 skill 仓库。也接受 `GH_TOKEN`。 |
-| `ANTOSKILL_INDEX_URL` | *（内置）* | 在线 `skills.json` 索引的 URL，替代包内置的那份。见 [在线索引](#在线索引)。 |
+| `ANTOSKILL_INDEX_URL` | *（内置）* | 在线 `skills.json` 索引的 URL，**也可以是本地文件路径**，替代包内置的索引。见 [在线索引](#在线索引)。 |
 | `ANTOSKILL_HOME` | `~/.antoskill` | 内容寻址存储和缓存的根目录。 |
 | `ANTOSKILL_MAX_INSTALL` | `8` | 单项目可安装 skill 的上限 —— token 预算保护（见下）。可按环境覆盖。 |
 
@@ -239,6 +241,15 @@ claude mcp add antoskill \
 
 这样更新索引就只是一次 `git push`。安装仍会把每个 skill 钉死到不可变的 commit SHA，所以索引变化不会改变
 已经装好的东西。
+
+`ANTOSKILL_INDEX_URL` 也接受**本地文件路径** —— 一个指向磁盘上 `skills.json` 的绝对路径（适合离线
+环境、内部镜像，或测试自定义索引）：
+
+```
+ANTOSKILL_INDEX_URL=D:\indexes\skills.json
+```
+
+在 Windows 上，MSYS/Git-Bash 风格的路径如 `/d/indexes/skills.json` 会被自动归一化。
 
 ---
 
@@ -354,14 +365,28 @@ MCP 客户端调用 `sync`。
 
 - 确认 `node --version` **≥ 20**。
 - 直接跑 `npx -y antoskill` —— 它应当往 stderr 打印 `antoskill MCP server running on stdio.`。如果 `npx`
-  找不到这个包，检查你的网络/registry 访问。
+  报找不到这个包（`404 Not Found`），那么这个包**可能还没发布到 npm** —— 请改为从源码安装
+  （[第 5 节](#5-从源码安装开发)），并注册 `node ./dist/index.js`。
 - 在 Claude Code 用 `claude mcp list` 复查。在 Codex 确认 `[mcp_servers.antoskill]` 块在
   `~/.codex/config.toml` 里，然后重启。
 
+### 在公司代理后面
+
+AntoSkills 的所有 GitHub 和索引请求都走 Node 内置的 `fetch`，而 Node 的 `fetch` 默认**不**理会
+`HTTP_PROXY`/`HTTPS_PROXY` 环境变量 —— 所以在强制代理的网络里，即使 `curl` 能通，抓取也会失败。
+可行的办法：
+
+- **Node ≥ 24** 时，在服务的 `env` 块里设 `NODE_USE_ENV_PROXY=1`，让 `fetch` 遵循
+  `HTTP_PROXY`/`HTTPS_PROXY`/`NO_PROXY`。
+- 把 `ANTOSKILL_INDEX_URL` 指向 `skills.json` 的**内部镜像**，或一个**本地文件路径**
+  （见[第 7 节](#7-配置参考)）。
+- 注意 `GITHUB_TOKEN` 只能提升限速 —— 代理直接封锁 `api.github.com` 时它帮不上忙。
+
 ### skill 装好了，但链接看起来怪怪的（Windows）
 
-在 Windows 上，AntoSkills 把 skill 物化为**目录 junction**（无需管理员权限），无法时退回符号链接或复制。
-junction 的行为跟真实目录一样。如果你的环境同时禁止 junction 和符号链接，强制复制：
+在 Windows 上，AntoSkills 把 skill 物化为**目录 junction**（无需管理员权限），junction 建不出来时退回
+**复制** —— 在 Windows 上不会尝试符号链接。junction 的行为跟真实目录一样。复制兜底是自动的，但你也可以
+显式强制复制：
 
 > *"安装 …，用 linkMode copy。"*
 

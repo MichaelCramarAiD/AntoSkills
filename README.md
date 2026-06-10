@@ -6,6 +6,7 @@
 
 <p><strong>Discover the right skills for your project, vet them with a safety scan, and pin them across Claude Code and Codex — with you in the loop for every install.</strong></p>
 
+[![CI](https://github.com/YforC/AntoSkills/actions/workflows/ci.yml/badge.svg)](https://github.com/YforC/AntoSkills/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-22c55e.svg)](./LICENSE)
 [![Node](https://img.shields.io/badge/Node-%E2%89%A520-339933.svg?logo=node.js&logoColor=white)](https://nodejs.org)
 [![MCP](https://img.shields.io/badge/Model%20Context%20Protocol-server-6366F1.svg)](https://modelcontextprotocol.io)
@@ -71,21 +72,26 @@ teammates and CI get byte-for-byte the same skills.
 ```text
 You ▸ recommend skills for this project
 
-  detected   TypeScript · React · Vitest
-  matches    1. anthropic-frontend-design   ★ matched: react, design
-             2. cypress-author              ★ matched: testing, e2e
-             3. api-test-suite-builder       ★ matched: testing, api
+  Project tags: typescript, react, vitest
+
+  • anthropic-frontend-design (score 88) — Produce distinctive, production-grade frontend UI
+      matched: react, frontend; repo: anthropics/skills
+  • cypress-author (score 81) — Author Cypress end-to-end tests (official Cypress AI toolkit)
+      matched: testing, e2e; repo: cypress-io/ai-toolkit
+  • api-test-suite-builder (score 74) — Generate comprehensive API test suites
+      matched: testing, api; repo: alirezarezvani/claude-skills
 
 You ▸ preview cypress-author
 
-  cypress-author @ a1b2c3d  (resolved from main)
-  SKILL.md · 3 files · safety scan: clean — risk 0/100
+  cypress-author @ a1b2c3d4e5 (cypress-io/ai-toolkit)
+  SKILL.md: Cypress Author — Author Cypress end-to-end tests
+  Files (3): SKILL.md, scripts/scaffold.md, references/patterns.md
+  Risk score: 0 — no red flags
 
 You ▸ install it
 
-  pinned   a1b2c3d  →  skills.lock
-  linked   .claude/skills/cypress-author
-  linked   .agents/skills/cypress-author
+  Installed into /your/project:
+  ✓ cypress-author @ a1b2c3d4e5 → [claude,codex] (junction)
 ```
 
 Read-only steps (`detect`, `recommend`, `preview`) need no approval; the **install** is your gate.
@@ -117,6 +123,17 @@ to a lockfile:
 
 Requires **Node ≥ 20**. For a full walkthrough — GitHub tokens, every config option, team/CI setup,
 and troubleshooting — see the **[Setup & Usage guide](./docs/SETUP.md)**.
+
+> [!IMPORTANT]
+> **Not yet published to npm.** The `npx -y antoskill` snippets below are the documented
+> post-publish path — they will fail until the package is published. Until then, install from
+> source (full details in [Setup guide §5](./docs/SETUP.md#5-install-from-source-development)):
+>
+> ```bash
+> git clone https://github.com/YforC/AntoSkills.git && cd AntoSkills
+> npm install && npm run build
+> claude mcp add antoskill -- node ./dist/index.js   # Codex: point config.toml at dist/index.js
+> ```
 
 ### Claude Code
 
@@ -294,7 +311,8 @@ npm run dev       # run the server over stdio for local testing
 ## Contributing
 
 Contributions welcome — new high-quality skills for the index, better tag inference, additional
-target tools. Open an issue or PR.
+target tools. Start with the **[contributing guide](./CONTRIBUTING.md)**; to submit a skill to the
+index, see **[docs/INDEX.md](./docs/INDEX.md)**. Or just open an issue or PR.
 
 ## License
 

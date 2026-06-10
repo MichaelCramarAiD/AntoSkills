@@ -1,0 +1,39 @@
+name: Feature request
+description: Suggest an improvement — a new MCP tool, a workflow change, a scanner rule, better recommendations.
+title: "[feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        To suggest a **skill for the index**, use the "Skill submission" template instead —
+        it collects the right fields.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to do that AntoSkills makes hard or impossible today?
+      placeholder: "When I ... I have to ... because AntoSkills can't ..."
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: What should it do instead? If it's a new MCP tool or parameter, sketch the call shape.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Workarounds you use today, or other designs you rejected and why.
+    validations:
+      required: false
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Links, prior art (other package managers often have the answer), or anything else.
+    validations:
+      required: false

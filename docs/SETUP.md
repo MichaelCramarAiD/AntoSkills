@@ -85,11 +85,14 @@ claude mcp add antoskill \
   -- npx -y antoskill
 ```
 
-By default this registers the server at **user scope** (available in all your projects). To scope
-it to the current project only, add `-s project` (writes a `.mcp.json` you can commit and share):
+By default this registers the server at **local scope** — private to you, in the current project
+only. Two flags change that: `-s user` registers it at **user scope**, making it available across
+all your projects; `-s project` registers it at **project scope**, writing a `.mcp.json` at the
+project root that you can commit and share with your team:
 
 ```bash
-claude mcp add antoskill -s project -- npx -y antoskill
+claude mcp add antoskill -s user -- npx -y antoskill      # all your projects
+claude mcp add antoskill -s project -- npx -y antoskill   # shareable .mcp.json
 ```
 
 ### Option B — `.mcp.json` (project-scoped, shareable)
@@ -215,7 +218,7 @@ or your shell.
 | Env var | Default | Purpose |
 | --- | --- | --- |
 | `GITHUB_TOKEN` | *(none)* | Raises GitHub API rate limits (60 → 5,000 req/hr) and enables private skill repos. `GH_TOKEN` is also accepted. |
-| `ANTOSKILL_INDEX_URL` | *(bundled)* | URL to an online `skills.json` index, replacing the one bundled in the package. See [Online index](#online-index). |
+| `ANTOSKILL_INDEX_URL` | *(bundled)* | An online `skills.json` index URL **or a local file path**, replacing the index bundled in the package. See [Online index](#online-index). |
 | `ANTOSKILL_HOME` | `~/.antoskill` | Root of the content-addressed store and caches. |
 | `ANTOSKILL_MAX_INSTALL` | `8` | Max skills installable per project — a token-budget guard (see below). Override per environment. |
 
@@ -251,6 +254,15 @@ claude mcp add antoskill \
 
 Updating the index then becomes a `git push`. Installs still pin each skill to an immutable commit
 SHA, so a changing index never alters what's already installed.
+
+`ANTOSKILL_INDEX_URL` also accepts a **local file path** — an absolute path to a `skills.json` on
+disk (handy for air-gapped setups, internal mirrors, or testing a custom index):
+
+```
+ANTOSKILL_INDEX_URL=D:\indexes\skills.json
+```
+
+On Windows, MSYS/Git-Bash-style paths like `/d/indexes/skills.json` are normalized automatically.
 
 ---
 
@@ -376,15 +388,31 @@ common issue.
 
 - Confirm `node --version` is **≥ 20**.
 - Run `npx -y antoskill` directly — it should print `antoskill MCP server running on stdio.` to
-  stderr. If `npx` can't find the package, check your network/registry access.
+  stderr. If `npx` reports it can't find the package (`404 Not Found`), the package **may not be
+  published to npm yet** — install from source instead
+  ([Section 5](#5-install-from-source-development)) and register `node ./dist/index.js`.
 - In Claude Code, re-check with `claude mcp list`. In Codex, confirm the `[mcp_servers.antoskill]`
   block is in `~/.codex/config.toml` and restart.
+
+### Behind a corporate proxy
+
+AntoSkills uses Node's built-in `fetch` for all GitHub and index requests, and Node's `fetch` does
+**not** honor the `HTTP_PROXY`/`HTTPS_PROXY` environment variables by default — so behind a
+mandatory proxy, fetches fail even though `curl` works. Workarounds:
+
+- On **Node ≥ 24**, set `NODE_USE_ENV_PROXY=1` in the server's `env` block so `fetch` respects
+  `HTTP_PROXY`/`HTTPS_PROXY`/`NO_PROXY`.
+- Point `ANTOSKILL_INDEX_URL` at an **internal mirror** of `skills.json`, or at a **local file
+  path** (see [Section 7](#7-configuration-reference)).
+- Note that `GITHUB_TOKEN` only raises rate limits — it does not help if the proxy blocks
+  `api.github.com` outright.
 
 ### Skills install but the links look odd (Windows)
 
 On Windows, AntoSkills materializes skills as **directory junctions** (no admin rights needed),
-falling back to symlinks or a copy. A junction behaves like a real directory. If your environment
-blocks junctions and symlinks, force a copy:
+falling back to a **copy** if junction creation fails — it never attempts symlinks on Windows. A
+junction behaves like a real directory. The copy fallback is automatic, but you can also force it
+explicitly:
 
 > *"Install … with linkMode copy."*
 
