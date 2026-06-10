@@ -1248,6 +1248,1992 @@
         "lastCommit": "2026-04-17T15:00:02Z",
         "verified": false
       }
+    },
+    {
+      "id": "mattpocock-design-an-interface",
+      "name": "design-an-interface",
+      "description": "17 dev workflow skills: PRD writing, TDD, codebase architecture, git guardrails, issue triage, refactoring plans, and more",
+      "source": {
+        "type": "github",
+        "repo": "mattpocock/skills",
+        "path": "skills/deprecated/design-an-interface",
+        "ref": "main"
+      },
+      "tags": [
+        "git"
+      ],
+      "signals": {
+        "stars": 123736,
+        "lastCommit": "2026-06-10T09:20:19Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "mattpocock-diagnose",
+      "name": "diagnose",
+      "description": "17 dev workflow skills: PRD writing, TDD, codebase architecture, git guardrails, issue triage, refactoring plans, and more",
+      "source": {
+        "type": "github",
+        "repo": "mattpocock/skills",
+        "path": "skills/engineering/diagnose",
+        "ref": "main"
+      },
+      "tags": [
+        "git"
+      ],
+      "signals": {
+        "stars": 123736,
+        "lastCommit": "2026-06-10T09:20:19Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "mattpocock-grill-with-docs",
+      "name": "grill-with-docs",
+      "description": "17 dev workflow skills: PRD writing, TDD, codebase architecture, git guardrails, issue triage, refactoring plans, and more",
+      "source": {
+        "type": "github",
+        "repo": "mattpocock/skills",
+        "path": "skills/engineering/grill-with-docs",
+        "ref": "main"
+      },
+      "tags": [
+        "git"
+      ],
+      "signals": {
+        "stars": 123736,
+        "lastCommit": "2026-06-10T09:20:19Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "mattpocock-improve-codebase-architecture",
+      "name": "improve-codebase-architecture",
+      "description": "17 dev workflow skills: PRD writing, TDD, codebase architecture, git guardrails, issue triage, refactoring plans, and more",
+      "source": {
+        "type": "github",
+        "repo": "mattpocock/skills",
+        "path": "skills/engineering/improve-codebase-architecture",
+        "ref": "main"
+      },
+      "tags": [
+        "git"
+      ],
+      "signals": {
+        "stars": 123736,
+        "lastCommit": "2026-06-10T09:20:19Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "mattpocock-prototype",
+      "name": "prototype",
+      "description": "17 dev workflow skills: PRD writing, TDD, codebase architecture, git guardrails, issue triage, refactoring plans, and more",
+      "source": {
+        "type": "github",
+        "repo": "mattpocock/skills",
+        "path": "skills/engineering/prototype",
+        "ref": "main"
+      },
+      "tags": [
+        "git"
+      ],
+      "signals": {
+        "stars": 123736,
+        "lastCommit": "2026-06-10T09:20:19Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "mattpocock-qa",
+      "name": "qa",
+      "description": "17 dev workflow skills: PRD writing, TDD, codebase architecture, git guardrails, issue triage, refactoring plans, and more",
+      "source": {
+        "type": "github",
+        "repo": "mattpocock/skills",
+        "path": "skills/deprecated/qa",
+        "ref": "main"
+      },
+      "tags": [
+        "git"
+      ],
+      "signals": {
+        "stars": 123736,
+        "lastCommit": "2026-06-10T09:20:19Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "mattpocock-request-refactor-plan",
+      "name": "request-refactor-plan",
+      "description": "17 dev workflow skills: PRD writing, TDD, codebase architecture, git guardrails, issue triage, refactoring plans, and more",
+      "source": {
+        "type": "github",
+        "repo": "mattpocock/skills",
+        "path": "skills/deprecated/request-refactor-plan",
+        "ref": "main"
+      },
+      "tags": [
+        "git"
+      ],
+      "signals": {
+        "stars": 123736,
+        "lastCommit": "2026-06-10T09:20:19Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "mattpocock-ubiquitous-language",
+      "name": "ubiquitous-language",
+      "description": "17 dev workflow skills: PRD writing, TDD, codebase architecture, git guardrails, issue triage, refactoring plans, and more",
+      "source": {
+        "type": "github",
+        "repo": "mattpocock/skills",
+        "path": "skills/deprecated/ubiquitous-language",
+        "ref": "main"
+      },
+      "tags": [
+        "git"
+      ],
+      "signals": {
+        "stars": 123736,
+        "lastCommit": "2026-06-10T09:20:19Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "context-optimization",
+      "name": "context-optimization",
+      "description": "Apply compaction, masking, and caching strategies",
+      "source": {
+        "type": "github",
+        "repo": "muratcankoylan/Agent-Skills-for-Context-Engineering",
+        "path": "skills/context-optimization",
+        "ref": "main"
+      },
+      "tags": [
+        "performance"
+      ],
+      "signals": {
+        "stars": 16457,
+        "lastCommit": "2026-05-26T05:36:56Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "mukul975-acquiring-disk-image-with-dd-and-dcfldd",
+      "name": "acquiring-disk-image-with-dd-and-dcfldd",
+      "description": "753 cybersecurity skills across 38 domains: cloud security, pentesting, red teaming, DFIR, malware analysis, threat intel, and more (MITRE ATT&CK mapped)",
+      "source": {
+        "type": "github",
+        "repo": "mukul975/Anthropic-Cybersecurity-Skills",
+        "path": "skills/acquiring-disk-image-with-dd-and-dcfldd",
+        "ref": "main"
+      },
+      "tags": [
+        "security"
+      ],
+      "signals": {
+        "stars": 15108,
+        "lastCommit": "2026-06-01T10:15:48Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "mukul975-analyzing-active-directory-acl-abuse",
+      "name": "analyzing-active-directory-acl-abuse",
+      "description": "753 cybersecurity skills across 38 domains: cloud security, pentesting, red teaming, DFIR, malware analysis, threat intel, and more (MITRE ATT&CK mapped)",
+      "source": {
+        "type": "github",
+        "repo": "mukul975/Anthropic-Cybersecurity-Skills",
+        "path": "skills/analyzing-active-directory-acl-abuse",
+        "ref": "main"
+      },
+      "tags": [
+        "security"
+      ],
+      "signals": {
+        "stars": 15108,
+        "lastCommit": "2026-06-01T10:15:48Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "mukul975-analyzing-android-malware-with-apktool",
+      "name": "analyzing-android-malware-with-apktool",
+      "description": "753 cybersecurity skills across 38 domains: cloud security, pentesting, red teaming, DFIR, malware analysis, threat intel, and more (MITRE ATT&CK mapped)",
+      "source": {
+        "type": "github",
+        "repo": "mukul975/Anthropic-Cybersecurity-Skills",
+        "path": "skills/analyzing-android-malware-with-apktool",
+        "ref": "main"
+      },
+      "tags": [
+        "android",
+        "security"
+      ],
+      "signals": {
+        "stars": 15108,
+        "lastCommit": "2026-06-01T10:15:48Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "mukul975-analyzing-api-gateway-access-logs",
+      "name": "analyzing-api-gateway-access-logs",
+      "description": "753 cybersecurity skills across 38 domains: cloud security, pentesting, red teaming, DFIR, malware analysis, threat intel, and more (MITRE ATT&CK mapped)",
+      "source": {
+        "type": "github",
+        "repo": "mukul975/Anthropic-Cybersecurity-Skills",
+        "path": "skills/analyzing-api-gateway-access-logs",
+        "ref": "main"
+      },
+      "tags": [
+        "api",
+        "security"
+      ],
+      "signals": {
+        "stars": 15108,
+        "lastCommit": "2026-06-01T10:15:48Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "mukul975-analyzing-apt-group-with-mitre-navigator",
+      "name": "analyzing-apt-group-with-mitre-navigator",
+      "description": "753 cybersecurity skills across 38 domains: cloud security, pentesting, red teaming, DFIR, malware analysis, threat intel, and more (MITRE ATT&CK mapped)",
+      "source": {
+        "type": "github",
+        "repo": "mukul975/Anthropic-Cybersecurity-Skills",
+        "path": "skills/analyzing-apt-group-with-mitre-navigator",
+        "ref": "main"
+      },
+      "tags": [
+        "security"
+      ],
+      "signals": {
+        "stars": 15108,
+        "lastCommit": "2026-06-01T10:15:48Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "mukul975-analyzing-azure-activity-logs-for-threats",
+      "name": "analyzing-azure-activity-logs-for-threats",
+      "description": "753 cybersecurity skills across 38 domains: cloud security, pentesting, red teaming, DFIR, malware analysis, threat intel, and more (MITRE ATT&CK mapped)",
+      "source": {
+        "type": "github",
+        "repo": "mukul975/Anthropic-Cybersecurity-Skills",
+        "path": "skills/analyzing-azure-activity-logs-for-threats",
+        "ref": "main"
+      },
+      "tags": [
+        "azure",
+        "cloud",
+        "security"
+      ],
+      "signals": {
+        "stars": 15108,
+        "lastCommit": "2026-06-01T10:15:48Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "mukul975-analyzing-bootkit-and-rootkit-samples",
+      "name": "analyzing-bootkit-and-rootkit-samples",
+      "description": "753 cybersecurity skills across 38 domains: cloud security, pentesting, red teaming, DFIR, malware analysis, threat intel, and more (MITRE ATT&CK mapped)",
+      "source": {
+        "type": "github",
+        "repo": "mukul975/Anthropic-Cybersecurity-Skills",
+        "path": "skills/analyzing-bootkit-and-rootkit-samples",
+        "ref": "main"
+      },
+      "tags": [
+        "security"
+      ],
+      "signals": {
+        "stars": 15108,
+        "lastCommit": "2026-06-01T10:15:48Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "mukul975-analyzing-browser-forensics-with-hindsight",
+      "name": "analyzing-browser-forensics-with-hindsight",
+      "description": "753 cybersecurity skills across 38 domains: cloud security, pentesting, red teaming, DFIR, malware analysis, threat intel, and more (MITRE ATT&CK mapped)",
+      "source": {
+        "type": "github",
+        "repo": "mukul975/Anthropic-Cybersecurity-Skills",
+        "path": "skills/analyzing-browser-forensics-with-hindsight",
+        "ref": "main"
+      },
+      "tags": [
+        "security"
+      ],
+      "signals": {
+        "stars": 15108,
+        "lastCommit": "2026-06-01T10:15:48Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "lackeyjb-playwright-skill",
+      "name": "playwright-skill",
+      "description": "Browser automation with Playwright",
+      "source": {
+        "type": "github",
+        "repo": "lackeyjb/playwright-skill",
+        "path": "skills/playwright-skill",
+        "ref": "main"
+      },
+      "tags": [
+        "playwright",
+        "testing",
+        "e2e"
+      ],
+      "signals": {
+        "stars": 2748,
+        "lastCommit": "2025-12-19T16:23:38Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "ibelick-fixing-motion-performance",
+      "name": "fixing-motion-performance",
+      "description": "Opinionated, evolving constraints to guide agents when building interfaces",
+      "source": {
+        "type": "github",
+        "repo": "ibelick/ui-skills",
+        "path": "skills/fixing-motion-performance",
+        "ref": "main"
+      },
+      "tags": [
+        "performance"
+      ],
+      "signals": {
+        "stars": 2483,
+        "lastCommit": "2026-05-28T17:47:03Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "cloudai-x-threejs-animation",
+      "name": "threejs-animation",
+      "description": "Three.js skills for creating 3D elements and interactive experiences",
+      "source": {
+        "type": "github",
+        "repo": "CloudAI-X/threejs-skills",
+        "path": "skills/threejs-animation",
+        "ref": "main"
+      },
+      "tags": [
+        "threejs",
+        "3d",
+        "frontend",
+        "javascript"
+      ],
+      "signals": {
+        "stars": 2365,
+        "lastCommit": "2026-01-19T21:15:32Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "cloudai-x-threejs-geometry",
+      "name": "threejs-geometry",
+      "description": "Three.js skills for creating 3D elements and interactive experiences",
+      "source": {
+        "type": "github",
+        "repo": "CloudAI-X/threejs-skills",
+        "path": "skills/threejs-geometry",
+        "ref": "main"
+      },
+      "tags": [
+        "threejs",
+        "3d",
+        "frontend",
+        "javascript"
+      ],
+      "signals": {
+        "stars": 2365,
+        "lastCommit": "2026-01-19T21:15:32Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "cloudai-x-threejs-interaction",
+      "name": "threejs-interaction",
+      "description": "Three.js skills for creating 3D elements and interactive experiences",
+      "source": {
+        "type": "github",
+        "repo": "CloudAI-X/threejs-skills",
+        "path": "skills/threejs-interaction",
+        "ref": "main"
+      },
+      "tags": [
+        "threejs",
+        "3d",
+        "frontend",
+        "javascript"
+      ],
+      "signals": {
+        "stars": 2365,
+        "lastCommit": "2026-01-19T21:15:32Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "cloudai-x-threejs-lighting",
+      "name": "threejs-lighting",
+      "description": "Three.js skills for creating 3D elements and interactive experiences",
+      "source": {
+        "type": "github",
+        "repo": "CloudAI-X/threejs-skills",
+        "path": "skills/threejs-lighting",
+        "ref": "main"
+      },
+      "tags": [
+        "threejs",
+        "3d",
+        "frontend",
+        "javascript"
+      ],
+      "signals": {
+        "stars": 2365,
+        "lastCommit": "2026-01-19T21:15:32Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "cloudai-x-threejs-loaders",
+      "name": "threejs-loaders",
+      "description": "Three.js skills for creating 3D elements and interactive experiences",
+      "source": {
+        "type": "github",
+        "repo": "CloudAI-X/threejs-skills",
+        "path": "skills/threejs-loaders",
+        "ref": "main"
+      },
+      "tags": [
+        "threejs",
+        "3d",
+        "frontend",
+        "javascript"
+      ],
+      "signals": {
+        "stars": 2365,
+        "lastCommit": "2026-01-19T21:15:32Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "cloudai-x-threejs-materials",
+      "name": "threejs-materials",
+      "description": "Three.js skills for creating 3D elements and interactive experiences",
+      "source": {
+        "type": "github",
+        "repo": "CloudAI-X/threejs-skills",
+        "path": "skills/threejs-materials",
+        "ref": "main"
+      },
+      "tags": [
+        "threejs",
+        "3d",
+        "frontend",
+        "javascript"
+      ],
+      "signals": {
+        "stars": 2365,
+        "lastCommit": "2026-01-19T21:15:32Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "cloudai-x-threejs-postprocessing",
+      "name": "threejs-postprocessing",
+      "description": "Three.js skills for creating 3D elements and interactive experiences",
+      "source": {
+        "type": "github",
+        "repo": "CloudAI-X/threejs-skills",
+        "path": "skills/threejs-postprocessing",
+        "ref": "main"
+      },
+      "tags": [
+        "threejs",
+        "3d",
+        "frontend",
+        "javascript"
+      ],
+      "signals": {
+        "stars": 2365,
+        "lastCommit": "2026-01-19T21:15:32Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "code-review",
+      "name": "code-review",
+      "description": "Comprehensive PR code review using specialized agents: bug-hunter, security-auditor, code-quality-reviewer, contracts-reviewer, historical-context-reviewer, test-coverage-reviewer",
+      "source": {
+        "type": "github",
+        "repo": "NeoLabHQ/context-engineering-kit",
+        "path": "plugins/code-review",
+        "ref": "master"
+      },
+      "tags": [
+        "testing",
+        "security"
+      ],
+      "signals": {
+        "stars": 1088,
+        "lastCommit": "2026-06-09T00:20:47Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "conorluddy-ios-simulator-skill",
+      "name": "ios-simulator-skill",
+      "description": "Control iOS Simulator",
+      "source": {
+        "type": "github",
+        "repo": "conorluddy/ios-simulator-skill",
+        "path": "ios-simulator-skill/skills/ios-simulator-skill",
+        "ref": "main"
+      },
+      "tags": [
+        "ios"
+      ],
+      "signals": {
+        "stars": 1063,
+        "lastCommit": "2026-06-01T17:39:14Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "prompt-security-claw-release",
+      "name": "claw-release",
+      "description": "Security skill suite with drift detection, automated audits, and skill integrity verification",
+      "source": {
+        "type": "github",
+        "repo": "prompt-security/clawsec",
+        "path": "skills/claw-release",
+        "ref": "main"
+      },
+      "tags": [
+        "security"
+      ],
+      "signals": {
+        "stars": 1031,
+        "lastCommit": "2026-06-10T10:00:44Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "prompt-security-clawsec-clawhub-checker",
+      "name": "clawsec-clawhub-checker",
+      "description": "Security skill suite with drift detection, automated audits, and skill integrity verification",
+      "source": {
+        "type": "github",
+        "repo": "prompt-security/clawsec",
+        "path": "skills/clawsec-clawhub-checker",
+        "ref": "main"
+      },
+      "tags": [
+        "security"
+      ],
+      "signals": {
+        "stars": 1031,
+        "lastCommit": "2026-06-10T10:00:44Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "prompt-security-clawsec-feed",
+      "name": "clawsec-feed",
+      "description": "Security skill suite with drift detection, automated audits, and skill integrity verification",
+      "source": {
+        "type": "github",
+        "repo": "prompt-security/clawsec",
+        "path": "skills/clawsec-feed",
+        "ref": "main"
+      },
+      "tags": [
+        "security"
+      ],
+      "signals": {
+        "stars": 1031,
+        "lastCommit": "2026-06-10T10:00:44Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "prompt-security-clawsec-nanoclaw",
+      "name": "clawsec-nanoclaw",
+      "description": "Security skill suite with drift detection, automated audits, and skill integrity verification",
+      "source": {
+        "type": "github",
+        "repo": "prompt-security/clawsec",
+        "path": "skills/clawsec-nanoclaw",
+        "ref": "main"
+      },
+      "tags": [
+        "security"
+      ],
+      "signals": {
+        "stars": 1031,
+        "lastCommit": "2026-06-10T10:00:44Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "prompt-security-clawsec-scanner",
+      "name": "clawsec-scanner",
+      "description": "Security skill suite with drift detection, automated audits, and skill integrity verification",
+      "source": {
+        "type": "github",
+        "repo": "prompt-security/clawsec",
+        "path": "skills/clawsec-scanner",
+        "ref": "main"
+      },
+      "tags": [
+        "security"
+      ],
+      "signals": {
+        "stars": 1031,
+        "lastCommit": "2026-06-10T10:00:44Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "prompt-security-clawsec-suite",
+      "name": "clawsec-suite",
+      "description": "Security skill suite with drift detection, automated audits, and skill integrity verification",
+      "source": {
+        "type": "github",
+        "repo": "prompt-security/clawsec",
+        "path": "skills/clawsec-suite",
+        "ref": "main"
+      },
+      "tags": [
+        "security"
+      ],
+      "signals": {
+        "stars": 1031,
+        "lastCommit": "2026-06-10T10:00:44Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "prompt-security-clawtributor",
+      "name": "clawtributor",
+      "description": "Security skill suite with drift detection, automated audits, and skill integrity verification",
+      "source": {
+        "type": "github",
+        "repo": "prompt-security/clawsec",
+        "path": "skills/clawtributor",
+        "ref": "main"
+      },
+      "tags": [
+        "security"
+      ],
+      "signals": {
+        "stars": 1031,
+        "lastCommit": "2026-06-10T10:00:44Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "prompt-security-hermes-attestation-guardian",
+      "name": "hermes-attestation-guardian",
+      "description": "Security skill suite with drift detection, automated audits, and skill integrity verification",
+      "source": {
+        "type": "github",
+        "repo": "prompt-security/clawsec",
+        "path": "skills/hermes-attestation-guardian",
+        "ref": "main"
+      },
+      "tags": [
+        "security"
+      ],
+      "signals": {
+        "stars": 1031,
+        "lastCommit": "2026-06-10T10:00:44Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "behisecc-vibesec-skill",
+      "name": "VibeSec-Skill",
+      "description": "Helps write secure code by preventing common vulnerabilities including IDOR, XSS, SQL injection, SSRF, and weak authentication, approaching code from a bug hunter's perspective",
+      "source": {
+        "type": "github",
+        "repo": "BehiSecc/VibeSec-Skill",
+        "path": ".",
+        "ref": "main"
+      },
+      "tags": [
+        "sql",
+        "database"
+      ],
+      "signals": {
+        "stars": 940,
+        "lastCommit": "2026-02-17T14:03:16Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "zhanghandong-makepad-2-0-animation",
+      "name": "makepad-2.0-animation",
+      "description": "Makepad UI development skills for Rust apps: setup, patterns, shaders, packaging, and troubleshooting.",
+      "source": {
+        "type": "github",
+        "repo": "ZhangHanDong/makepad-skills",
+        "path": "skills/makepad-2.0-animation",
+        "ref": "main"
+      },
+      "tags": [
+        "frontend",
+        "ui",
+        "rust"
+      ],
+      "signals": {
+        "stars": 740,
+        "lastCommit": "2026-04-07T15:51:03Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "zhanghandong-makepad-2-0-app-structure",
+      "name": "makepad-2.0-app-structure",
+      "description": "Makepad UI development skills for Rust apps: setup, patterns, shaders, packaging, and troubleshooting.",
+      "source": {
+        "type": "github",
+        "repo": "ZhangHanDong/makepad-skills",
+        "path": "skills/makepad-2.0-app-structure",
+        "ref": "main"
+      },
+      "tags": [
+        "frontend",
+        "ui",
+        "rust"
+      ],
+      "signals": {
+        "stars": 740,
+        "lastCommit": "2026-04-07T15:51:03Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "zhanghandong-makepad-2-0-design-judgment",
+      "name": "makepad-2.0-design-judgment",
+      "description": "Makepad UI development skills for Rust apps: setup, patterns, shaders, packaging, and troubleshooting.",
+      "source": {
+        "type": "github",
+        "repo": "ZhangHanDong/makepad-skills",
+        "path": "skills/makepad-2.0-design-judgment",
+        "ref": "main"
+      },
+      "tags": [
+        "frontend",
+        "ui",
+        "rust"
+      ],
+      "signals": {
+        "stars": 740,
+        "lastCommit": "2026-04-07T15:51:03Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "zhanghandong-makepad-2-0-dsl",
+      "name": "makepad-2.0-dsl",
+      "description": "Makepad UI development skills for Rust apps: setup, patterns, shaders, packaging, and troubleshooting.",
+      "source": {
+        "type": "github",
+        "repo": "ZhangHanDong/makepad-skills",
+        "path": "skills/makepad-2.0-dsl",
+        "ref": "main"
+      },
+      "tags": [
+        "frontend",
+        "ui",
+        "rust"
+      ],
+      "signals": {
+        "stars": 740,
+        "lastCommit": "2026-04-07T15:51:03Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "zhanghandong-makepad-2-0-events",
+      "name": "makepad-2.0-events",
+      "description": "Makepad UI development skills for Rust apps: setup, patterns, shaders, packaging, and troubleshooting.",
+      "source": {
+        "type": "github",
+        "repo": "ZhangHanDong/makepad-skills",
+        "path": "skills/makepad-2.0-events",
+        "ref": "main"
+      },
+      "tags": [
+        "frontend",
+        "ui",
+        "rust"
+      ],
+      "signals": {
+        "stars": 740,
+        "lastCommit": "2026-04-07T15:51:03Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "zhanghandong-makepad-2-0-layout",
+      "name": "makepad-2.0-layout",
+      "description": "Makepad UI development skills for Rust apps: setup, patterns, shaders, packaging, and troubleshooting.",
+      "source": {
+        "type": "github",
+        "repo": "ZhangHanDong/makepad-skills",
+        "path": "skills/makepad-2.0-layout",
+        "ref": "main"
+      },
+      "tags": [
+        "frontend",
+        "ui",
+        "rust"
+      ],
+      "signals": {
+        "stars": 740,
+        "lastCommit": "2026-04-07T15:51:03Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "zhanghandong-makepad-2-0-migration",
+      "name": "makepad-2.0-migration",
+      "description": "Makepad UI development skills for Rust apps: setup, patterns, shaders, packaging, and troubleshooting.",
+      "source": {
+        "type": "github",
+        "repo": "ZhangHanDong/makepad-skills",
+        "path": "skills/makepad-2.0-migration",
+        "ref": "main"
+      },
+      "tags": [
+        "frontend",
+        "ui",
+        "rust"
+      ],
+      "signals": {
+        "stars": 740,
+        "lastCommit": "2026-04-07T15:51:03Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "zhanghandong-makepad-2-0-performance",
+      "name": "makepad-2.0-performance",
+      "description": "Makepad UI development skills for Rust apps: setup, patterns, shaders, packaging, and troubleshooting.",
+      "source": {
+        "type": "github",
+        "repo": "ZhangHanDong/makepad-skills",
+        "path": "skills/makepad-2.0-performance",
+        "ref": "main"
+      },
+      "tags": [
+        "frontend",
+        "ui",
+        "rust",
+        "performance"
+      ],
+      "signals": {
+        "stars": 740,
+        "lastCommit": "2026-04-07T15:51:03Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "alinaqi-aeo-optimization",
+      "name": "aeo-optimization",
+      "description": "Opinionated project initialization with security-first guardrails, spec-driven atomic todos, LLM testing patterns, and CLI tool orchestration (gh, vercel, supabase)",
+      "source": {
+        "type": "github",
+        "repo": "alinaqi/claude-bootstrap",
+        "path": "skills/aeo-optimization",
+        "ref": "main"
+      },
+      "tags": [
+        "testing",
+        "llm",
+        "ai",
+        "security",
+        "performance"
+      ],
+      "signals": {
+        "stars": 693,
+        "lastCommit": "2026-06-10T07:56:56Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "alinaqi-agent-teams",
+      "name": "agent-teams",
+      "description": "Opinionated project initialization with security-first guardrails, spec-driven atomic todos, LLM testing patterns, and CLI tool orchestration (gh, vercel, supabase)",
+      "source": {
+        "type": "github",
+        "repo": "alinaqi/claude-bootstrap",
+        "path": "skills/agent-teams",
+        "ref": "main"
+      },
+      "tags": [
+        "testing",
+        "llm",
+        "ai",
+        "agents",
+        "security"
+      ],
+      "signals": {
+        "stars": 693,
+        "lastCommit": "2026-06-10T07:56:56Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "alinaqi-agentic-development",
+      "name": "agentic-development",
+      "description": "Opinionated project initialization with security-first guardrails, spec-driven atomic todos, LLM testing patterns, and CLI tool orchestration (gh, vercel, supabase)",
+      "source": {
+        "type": "github",
+        "repo": "alinaqi/claude-bootstrap",
+        "path": "skills/agentic-development",
+        "ref": "main"
+      },
+      "tags": [
+        "testing",
+        "llm",
+        "ai",
+        "security"
+      ],
+      "signals": {
+        "stars": 693,
+        "lastCommit": "2026-06-10T07:56:56Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "alinaqi-ai-models",
+      "name": "ai-models",
+      "description": "Opinionated project initialization with security-first guardrails, spec-driven atomic todos, LLM testing patterns, and CLI tool orchestration (gh, vercel, supabase)",
+      "source": {
+        "type": "github",
+        "repo": "alinaqi/claude-bootstrap",
+        "path": "skills/ai-models",
+        "ref": "main"
+      },
+      "tags": [
+        "testing",
+        "llm",
+        "ai",
+        "security"
+      ],
+      "signals": {
+        "stars": 693,
+        "lastCommit": "2026-06-10T07:56:56Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "alinaqi-android-java",
+      "name": "android-java",
+      "description": "Opinionated project initialization with security-first guardrails, spec-driven atomic todos, LLM testing patterns, and CLI tool orchestration (gh, vercel, supabase)",
+      "source": {
+        "type": "github",
+        "repo": "alinaqi/claude-bootstrap",
+        "path": "skills/android-java",
+        "ref": "main"
+      },
+      "tags": [
+        "java",
+        "android",
+        "testing",
+        "llm",
+        "ai",
+        "security"
+      ],
+      "signals": {
+        "stars": 693,
+        "lastCommit": "2026-06-10T07:56:56Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "alinaqi-android-kotlin",
+      "name": "android-kotlin",
+      "description": "Opinionated project initialization with security-first guardrails, spec-driven atomic todos, LLM testing patterns, and CLI tool orchestration (gh, vercel, supabase)",
+      "source": {
+        "type": "github",
+        "repo": "alinaqi/claude-bootstrap",
+        "path": "skills/android-kotlin",
+        "ref": "main"
+      },
+      "tags": [
+        "kotlin",
+        "android",
+        "testing",
+        "llm",
+        "ai",
+        "security"
+      ],
+      "signals": {
+        "stars": 693,
+        "lastCommit": "2026-06-10T07:56:56Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "alinaqi-autonomous-testing",
+      "name": "autonomous-testing",
+      "description": "Opinionated project initialization with security-first guardrails, spec-driven atomic todos, LLM testing patterns, and CLI tool orchestration (gh, vercel, supabase)",
+      "source": {
+        "type": "github",
+        "repo": "alinaqi/claude-bootstrap",
+        "path": "skills/autonomous-testing",
+        "ref": "main"
+      },
+      "tags": [
+        "testing",
+        "llm",
+        "ai",
+        "security"
+      ],
+      "signals": {
+        "stars": 693,
+        "lastCommit": "2026-06-10T07:56:56Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "alinaqi-aws-aurora",
+      "name": "aws-aurora",
+      "description": "Opinionated project initialization with security-first guardrails, spec-driven atomic todos, LLM testing patterns, and CLI tool orchestration (gh, vercel, supabase)",
+      "source": {
+        "type": "github",
+        "repo": "alinaqi/claude-bootstrap",
+        "path": "skills/aws-aurora",
+        "ref": "main"
+      },
+      "tags": [
+        "aws",
+        "cloud",
+        "testing",
+        "llm",
+        "ai",
+        "security"
+      ],
+      "signals": {
+        "stars": 693,
+        "lastCommit": "2026-06-10T07:56:56Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "ehmo-android",
+      "name": "android",
+      "description": "300+ design rules from Apple HIG, Material Design 3, and WCAG 2.2 for cross-platform apps",
+      "source": {
+        "type": "github",
+        "repo": "ehmo/platform-design-skills",
+        "path": "skills/android",
+        "ref": "main"
+      },
+      "tags": [
+        "android"
+      ],
+      "signals": {
+        "stars": 388,
+        "lastCommit": "2026-03-19T05:13:32Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "ehmo-ios",
+      "name": "ios",
+      "description": "300+ design rules from Apple HIG, Material Design 3, and WCAG 2.2 for cross-platform apps",
+      "source": {
+        "type": "github",
+        "repo": "ehmo/platform-design-skills",
+        "path": "skills/ios",
+        "ref": "main"
+      },
+      "tags": [
+        "ios"
+      ],
+      "signals": {
+        "stars": 388,
+        "lastCommit": "2026-03-19T05:13:32Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "obra-mcp-cli",
+      "name": "mcp-cli",
+      "description": "Lab environment for Claude superpowers",
+      "source": {
+        "type": "github",
+        "repo": "obra/superpowers-lab",
+        "path": "skills/mcp-cli",
+        "ref": "main"
+      },
+      "tags": [
+        "mcp",
+        "llm",
+        "ai"
+      ],
+      "signals": {
+        "stars": 364,
+        "lastCommit": "2026-06-01T21:42:58Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "zscole-model-hierarchy-skill",
+      "name": "model-hierarchy-skill",
+      "description": "Cost-optimized model routing based on task complexity",
+      "source": {
+        "type": "github",
+        "repo": "zscole/model-hierarchy-skill",
+        "path": ".",
+        "ref": "main"
+      },
+      "tags": [
+        "performance"
+      ],
+      "signals": {
+        "stars": 338,
+        "lastCommit": "2026-02-16T16:55:41Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "imagen",
+      "name": "imagen",
+      "description": "Generate images using Google Gemini's API",
+      "source": {
+        "type": "github",
+        "repo": "sanjay3290/ai-skills",
+        "path": "skills/imagen",
+        "ref": "main"
+      },
+      "tags": [
+        "api"
+      ],
+      "signals": {
+        "stars": 316,
+        "lastCommit": "2026-05-07T15:54:46Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "postgres",
+      "name": "postgres",
+      "description": "Execute safe read-only SQL queries against PostgreSQL databases",
+      "source": {
+        "type": "github",
+        "repo": "sanjay3290/ai-skills",
+        "path": "skills/postgres",
+        "ref": "main"
+      },
+      "tags": [
+        "postgres",
+        "database",
+        "sql"
+      ],
+      "signals": {
+        "stars": 316,
+        "lastCommit": "2026-05-07T15:54:46Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "lambdatest-ai-based-api",
+      "name": "ai-based-api",
+      "description": "TestMu AI (Formerly LambdaTest) Skills is a curated collection of Agent Skills that teach AI coding assistants how to write production-grade test automation.",
+      "source": {
+        "type": "github",
+        "repo": "LambdaTest/agent-skills",
+        "path": "api-skill/ai-based-api",
+        "ref": "main"
+      },
+      "tags": [
+        "api",
+        "testing",
+        "agents",
+        "ai"
+      ],
+      "signals": {
+        "stars": 308,
+        "lastCommit": "2026-06-08T11:45:52Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "lambdatest-api-analyzer",
+      "name": "api-analyzer",
+      "description": "TestMu AI (Formerly LambdaTest) Skills is a curated collection of Agent Skills that teach AI coding assistants how to write production-grade test automation.",
+      "source": {
+        "type": "github",
+        "repo": "LambdaTest/agent-skills",
+        "path": "api-skill/api-analyzer",
+        "ref": "main"
+      },
+      "tags": [
+        "api",
+        "testing",
+        "agents",
+        "ai"
+      ],
+      "signals": {
+        "stars": 308,
+        "lastCommit": "2026-06-08T11:45:52Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "lambdatest-api-compliance",
+      "name": "api-compliance",
+      "description": "TestMu AI (Formerly LambdaTest) Skills is a curated collection of Agent Skills that teach AI coding assistants how to write production-grade test automation.",
+      "source": {
+        "type": "github",
+        "repo": "LambdaTest/agent-skills",
+        "path": "api-skill/api-compliance",
+        "ref": "main"
+      },
+      "tags": [
+        "api",
+        "testing",
+        "agents",
+        "ai"
+      ],
+      "signals": {
+        "stars": 308,
+        "lastCommit": "2026-06-08T11:45:52Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "lambdatest-api-designer",
+      "name": "api-designer",
+      "description": "TestMu AI (Formerly LambdaTest) Skills is a curated collection of Agent Skills that teach AI coding assistants how to write production-grade test automation.",
+      "source": {
+        "type": "github",
+        "repo": "LambdaTest/agent-skills",
+        "path": "api-skill/api-designer",
+        "ref": "main"
+      },
+      "tags": [
+        "api",
+        "testing",
+        "agents",
+        "ai"
+      ],
+      "signals": {
+        "stars": 308,
+        "lastCommit": "2026-06-08T11:45:52Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "lambdatest-api-documentation",
+      "name": "api-documentation",
+      "description": "TestMu AI (Formerly LambdaTest) Skills is a curated collection of Agent Skills that teach AI coding assistants how to write production-grade test automation.",
+      "source": {
+        "type": "github",
+        "repo": "LambdaTest/agent-skills",
+        "path": "api-skill/api-documentation",
+        "ref": "main"
+      },
+      "tags": [
+        "api",
+        "testing",
+        "agents",
+        "ai"
+      ],
+      "signals": {
+        "stars": 308,
+        "lastCommit": "2026-06-08T11:45:52Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "lambdatest-api-health-monitoring",
+      "name": "api-health-monitoring",
+      "description": "TestMu AI (Formerly LambdaTest) Skills is a curated collection of Agent Skills that teach AI coding assistants how to write production-grade test automation.",
+      "source": {
+        "type": "github",
+        "repo": "LambdaTest/agent-skills",
+        "path": "api-skill/api-health-monitoring",
+        "ref": "main"
+      },
+      "tags": [
+        "api",
+        "testing",
+        "agents",
+        "ai"
+      ],
+      "signals": {
+        "stars": 308,
+        "lastCommit": "2026-06-08T11:45:52Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "lambdatest-api-inference-from-files",
+      "name": "api-inference-from-files",
+      "description": "TestMu AI (Formerly LambdaTest) Skills is a curated collection of Agent Skills that teach AI coding assistants how to write production-grade test automation.",
+      "source": {
+        "type": "github",
+        "repo": "LambdaTest/agent-skills",
+        "path": "api-skill/api-inference-from-files",
+        "ref": "main"
+      },
+      "tags": [
+        "api",
+        "testing",
+        "agents",
+        "ai"
+      ],
+      "signals": {
+        "stars": 308,
+        "lastCommit": "2026-06-08T11:45:52Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "lambdatest-api-integration-helper",
+      "name": "api-integration-helper",
+      "description": "TestMu AI (Formerly LambdaTest) Skills is a curated collection of Agent Skills that teach AI coding assistants how to write production-grade test automation.",
+      "source": {
+        "type": "github",
+        "repo": "LambdaTest/agent-skills",
+        "path": "api-skill/api-integration-helper",
+        "ref": "main"
+      },
+      "tags": [
+        "api",
+        "testing",
+        "agents",
+        "ai"
+      ],
+      "signals": {
+        "stars": 308,
+        "lastCommit": "2026-06-08T11:45:52Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "zxkane-aws-agentic-ai",
+      "name": "aws-agentic-ai",
+      "description": "AWS development with infrastructure automation and cloud architecture patterns",
+      "source": {
+        "type": "github",
+        "repo": "zxkane/aws-skills",
+        "path": "plugins/aws-agentic-ai/skills/aws-agentic-ai",
+        "ref": "main"
+      },
+      "tags": [
+        "aws",
+        "cloud"
+      ],
+      "signals": {
+        "stars": 307,
+        "lastCommit": "2026-04-22T04:48:31Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "zxkane-aws-cdk-development",
+      "name": "aws-cdk-development",
+      "description": "AWS development with infrastructure automation and cloud architecture patterns",
+      "source": {
+        "type": "github",
+        "repo": "zxkane/aws-skills",
+        "path": "plugins/aws-cdk/skills/aws-cdk-development",
+        "ref": "main"
+      },
+      "tags": [
+        "aws",
+        "cloud"
+      ],
+      "signals": {
+        "stars": 307,
+        "lastCommit": "2026-04-22T04:48:31Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "zxkane-aws-cost-operations",
+      "name": "aws-cost-operations",
+      "description": "AWS development with infrastructure automation and cloud architecture patterns",
+      "source": {
+        "type": "github",
+        "repo": "zxkane/aws-skills",
+        "path": "plugins/aws-cost-ops/skills/aws-cost-operations",
+        "ref": "main"
+      },
+      "tags": [
+        "aws",
+        "cloud"
+      ],
+      "signals": {
+        "stars": 307,
+        "lastCommit": "2026-04-22T04:48:31Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "zxkane-aws-mcp-setup",
+      "name": "aws-mcp-setup",
+      "description": "AWS development with infrastructure automation and cloud architecture patterns",
+      "source": {
+        "type": "github",
+        "repo": "zxkane/aws-skills",
+        "path": "plugins/aws-common/skills/aws-mcp-setup",
+        "ref": "main"
+      },
+      "tags": [
+        "aws",
+        "cloud",
+        "mcp"
+      ],
+      "signals": {
+        "stars": 307,
+        "lastCommit": "2026-04-22T04:48:31Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "zxkane-aws-serverless-eda",
+      "name": "aws-serverless-eda",
+      "description": "AWS development with infrastructure automation and cloud architecture patterns",
+      "source": {
+        "type": "github",
+        "repo": "zxkane/aws-skills",
+        "path": "plugins/serverless-eda/skills/aws-serverless-eda",
+        "ref": "main"
+      },
+      "tags": [
+        "aws",
+        "cloud",
+        "serverless"
+      ],
+      "signals": {
+        "stars": 307,
+        "lastCommit": "2026-04-22T04:48:31Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "charlie85270-component-refactoring",
+      "name": "component-refactoring",
+      "description": "Orchestrate multiple AI CLI agents with automations and MCP servers",
+      "source": {
+        "type": "github",
+        "repo": "Charlie85270/Dorothy",
+        "path": ".agents/skills/component-refactoring",
+        "ref": "main"
+      },
+      "tags": [
+        "mcp"
+      ],
+      "signals": {
+        "stars": 301,
+        "lastCommit": "2026-05-05T17:19:36Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "charlie85270-vercel-react-best-practices",
+      "name": "vercel-react-best-practices",
+      "description": "Orchestrate multiple AI CLI agents with automations and MCP servers",
+      "source": {
+        "type": "github",
+        "repo": "Charlie85270/Dorothy",
+        "path": ".agents/skills/vercel-react-best-practices",
+        "ref": "main"
+      },
+      "tags": [
+        "react",
+        "frontend",
+        "mcp"
+      ],
+      "signals": {
+        "stars": 301,
+        "lastCommit": "2026-05-05T17:19:36Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "charlie85270-web-design-guidelines",
+      "name": "web-design-guidelines",
+      "description": "Orchestrate multiple AI CLI agents with automations and MCP servers",
+      "source": {
+        "type": "github",
+        "repo": "Charlie85270/Dorothy",
+        "path": ".agents/skills/web-design-guidelines",
+        "ref": "main"
+      },
+      "tags": [
+        "mcp"
+      ],
+      "signals": {
+        "stars": 301,
+        "lastCommit": "2026-05-05T17:19:36Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "charlie85270-world-builder",
+      "name": "world-builder",
+      "description": "Orchestrate multiple AI CLI agents with automations and MCP servers",
+      "source": {
+        "type": "github",
+        "repo": "Charlie85270/Dorothy",
+        "path": "skills/world-builder",
+        "ref": "main"
+      },
+      "tags": [
+        "mcp"
+      ],
+      "signals": {
+        "stars": 301,
+        "lastCommit": "2026-05-05T17:19:36Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "testdino-hq-ci",
+      "name": "ci",
+      "description": "70+ production-tested Playwright automation testing patterns: E2E, POM, CI/CD, migrations, CLI",
+      "source": {
+        "type": "github",
+        "repo": "testdino-hq/playwright-skill",
+        "path": "ci",
+        "ref": "main"
+      },
+      "tags": [
+        "ci",
+        "devops",
+        "testing",
+        "playwright",
+        "e2e"
+      ],
+      "signals": {
+        "stars": 275,
+        "lastCommit": "2026-05-26T05:24:12Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "testdino-hq-core",
+      "name": "core",
+      "description": "70+ production-tested Playwright automation testing patterns: E2E, POM, CI/CD, migrations, CLI",
+      "source": {
+        "type": "github",
+        "repo": "testdino-hq/playwright-skill",
+        "path": "core",
+        "ref": "main"
+      },
+      "tags": [
+        "ci",
+        "devops",
+        "testing",
+        "playwright",
+        "e2e"
+      ],
+      "signals": {
+        "stars": 275,
+        "lastCommit": "2026-05-26T05:24:12Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "testdino-hq-migration",
+      "name": "migration",
+      "description": "70+ production-tested Playwright automation testing patterns: E2E, POM, CI/CD, migrations, CLI",
+      "source": {
+        "type": "github",
+        "repo": "testdino-hq/playwright-skill",
+        "path": "migration",
+        "ref": "main"
+      },
+      "tags": [
+        "ci",
+        "devops",
+        "testing",
+        "playwright",
+        "e2e"
+      ],
+      "signals": {
+        "stars": 275,
+        "lastCommit": "2026-05-26T05:24:12Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "testdino-hq-playwright-cli",
+      "name": "playwright-cli",
+      "description": "70+ production-tested Playwright automation testing patterns: E2E, POM, CI/CD, migrations, CLI",
+      "source": {
+        "type": "github",
+        "repo": "testdino-hq/playwright-skill",
+        "path": "playwright-cli",
+        "ref": "main"
+      },
+      "tags": [
+        "ci",
+        "devops",
+        "testing",
+        "playwright",
+        "e2e"
+      ],
+      "signals": {
+        "stars": 275,
+        "lastCommit": "2026-05-26T05:24:12Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "testdino-hq-playwright-skill",
+      "name": "playwright-skill",
+      "description": "70+ production-tested Playwright automation testing patterns: E2E, POM, CI/CD, migrations, CLI",
+      "source": {
+        "type": "github",
+        "repo": "testdino-hq/playwright-skill",
+        "path": ".",
+        "ref": "main"
+      },
+      "tags": [
+        "ci",
+        "devops",
+        "testing",
+        "playwright",
+        "e2e"
+      ],
+      "signals": {
+        "stars": 275,
+        "lastCommit": "2026-05-26T05:24:12Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "testdino-hq-pom",
+      "name": "pom",
+      "description": "70+ production-tested Playwright automation testing patterns: E2E, POM, CI/CD, migrations, CLI",
+      "source": {
+        "type": "github",
+        "repo": "testdino-hq/playwright-skill",
+        "path": "pom",
+        "ref": "main"
+      },
+      "tags": [
+        "ci",
+        "devops",
+        "testing",
+        "playwright",
+        "e2e"
+      ],
+      "signals": {
+        "stars": 275,
+        "lastCommit": "2026-05-26T05:24:12Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "qdrant-debugging",
+      "name": "debugging",
+      "description": "Agent skills for Qdrant vector search, covering scaling, performance optimization, search quality, monitoring, deployment, model migration, version upgrades, and SDK usage across Python, TypeScript, R",
+      "source": {
+        "type": "github",
+        "repo": "qdrant/skills",
+        "path": "skills/qdrant-monitoring/debugging",
+        "ref": "main"
+      },
+      "tags": [
+        "typescript",
+        "python",
+        "agents",
+        "ai",
+        "performance"
+      ],
+      "signals": {
+        "stars": 157,
+        "lastCommit": "2026-06-10T07:28:12Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "qdrant-indexing-performance-optimization",
+      "name": "indexing-performance-optimization",
+      "description": "Agent skills for Qdrant vector search, covering scaling, performance optimization, search quality, monitoring, deployment, model migration, version upgrades, and SDK usage across Python, TypeScript, R",
+      "source": {
+        "type": "github",
+        "repo": "qdrant/skills",
+        "path": "skills/qdrant-performance-optimization/indexing-performance-optimization",
+        "ref": "main"
+      },
+      "tags": [
+        "typescript",
+        "python",
+        "agents",
+        "ai",
+        "performance"
+      ],
+      "signals": {
+        "stars": 157,
+        "lastCommit": "2026-06-10T07:28:12Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "qdrant-qdrant-clients-sdk",
+      "name": "qdrant-clients-sdk",
+      "description": "Agent skills for Qdrant vector search, covering scaling, performance optimization, search quality, monitoring, deployment, model migration, version upgrades, and SDK usage across Python, TypeScript, R",
+      "source": {
+        "type": "github",
+        "repo": "qdrant/skills",
+        "path": "skills/qdrant-clients-sdk",
+        "ref": "main"
+      },
+      "tags": [
+        "typescript",
+        "python",
+        "agents",
+        "ai",
+        "performance"
+      ],
+      "signals": {
+        "stars": 157,
+        "lastCommit": "2026-06-10T07:28:12Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "qdrant-qdrant-deployment-options",
+      "name": "qdrant-deployment-options",
+      "description": "Agent skills for Qdrant vector search, covering scaling, performance optimization, search quality, monitoring, deployment, model migration, version upgrades, and SDK usage across Python, TypeScript, R",
+      "source": {
+        "type": "github",
+        "repo": "qdrant/skills",
+        "path": "skills/qdrant-deployment-options",
+        "ref": "main"
+      },
+      "tags": [
+        "typescript",
+        "python",
+        "agents",
+        "ai",
+        "performance"
+      ],
+      "signals": {
+        "stars": 157,
+        "lastCommit": "2026-06-10T07:28:12Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "qdrant-qdrant-model-migration",
+      "name": "qdrant-model-migration",
+      "description": "Agent skills for Qdrant vector search, covering scaling, performance optimization, search quality, monitoring, deployment, model migration, version upgrades, and SDK usage across Python, TypeScript, R",
+      "source": {
+        "type": "github",
+        "repo": "qdrant/skills",
+        "path": "skills/qdrant-model-migration",
+        "ref": "main"
+      },
+      "tags": [
+        "typescript",
+        "python",
+        "agents",
+        "ai",
+        "performance"
+      ],
+      "signals": {
+        "stars": 157,
+        "lastCommit": "2026-06-10T07:28:12Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "qdrant-qdrant-monitoring",
+      "name": "qdrant-monitoring",
+      "description": "Agent skills for Qdrant vector search, covering scaling, performance optimization, search quality, monitoring, deployment, model migration, version upgrades, and SDK usage across Python, TypeScript, R",
+      "source": {
+        "type": "github",
+        "repo": "qdrant/skills",
+        "path": "skills/qdrant-monitoring",
+        "ref": "main"
+      },
+      "tags": [
+        "typescript",
+        "python",
+        "agents",
+        "ai",
+        "performance"
+      ],
+      "signals": {
+        "stars": 157,
+        "lastCommit": "2026-06-10T07:28:12Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "qdrant-qdrant-performance-optimization",
+      "name": "qdrant-performance-optimization",
+      "description": "Agent skills for Qdrant vector search, covering scaling, performance optimization, search quality, monitoring, deployment, model migration, version upgrades, and SDK usage across Python, TypeScript, R",
+      "source": {
+        "type": "github",
+        "repo": "qdrant/skills",
+        "path": "skills/qdrant-performance-optimization",
+        "ref": "main"
+      },
+      "tags": [
+        "typescript",
+        "python",
+        "agents",
+        "ai",
+        "performance"
+      ],
+      "signals": {
+        "stars": 157,
+        "lastCommit": "2026-06-10T07:28:12Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "qdrant-setup",
+      "name": "setup",
+      "description": "Agent skills for Qdrant vector search, covering scaling, performance optimization, search quality, monitoring, deployment, model migration, version upgrades, and SDK usage across Python, TypeScript, R",
+      "source": {
+        "type": "github",
+        "repo": "qdrant/skills",
+        "path": "skills/qdrant-monitoring/setup",
+        "ref": "main"
+      },
+      "tags": [
+        "typescript",
+        "python",
+        "agents",
+        "ai",
+        "performance"
+      ],
+      "signals": {
+        "stars": 157,
+        "lastCommit": "2026-06-10T07:28:12Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "react-email",
+      "name": "react-email",
+      "description": "Build emails with React Email components",
+      "source": {
+        "type": "github",
+        "repo": "resend/resend-skills",
+        "path": "skills/react-email",
+        "ref": "main"
+      },
+      "tags": [
+        "react",
+        "frontend"
+      ],
+      "signals": {
+        "stars": 131,
+        "lastCommit": "2026-06-09T11:13:42Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "resend",
+      "name": "resend",
+      "description": "Send and manage emails via the Resend API",
+      "source": {
+        "type": "github",
+        "repo": "resend/resend-skills",
+        "path": "skills/resend",
+        "ref": "main"
+      },
+      "tags": [
+        "api"
+      ],
+      "signals": {
+        "stars": 131,
+        "lastCommit": "2026-06-09T11:13:42Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "hqhq1025-skill-generalizer",
+      "name": "skill-generalizer",
+      "description": "Diagnose and optimize Agent Skills (SKILL.md) with real session data and research-backed static analysis. Works with Claude Code, Codex, and any Agent Skills-compatible agent",
+      "source": {
+        "type": "github",
+        "repo": "hqhq1025/skill-optimizer",
+        "path": "skills/skill-generalizer",
+        "ref": "main"
+      },
+      "tags": [
+        "llm",
+        "ai",
+        "agents",
+        "performance"
+      ],
+      "signals": {
+        "stars": 101,
+        "lastCommit": "2026-05-14T07:25:31Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "hqhq1025-skill-miner",
+      "name": "skill-miner",
+      "description": "Diagnose and optimize Agent Skills (SKILL.md) with real session data and research-backed static analysis. Works with Claude Code, Codex, and any Agent Skills-compatible agent",
+      "source": {
+        "type": "github",
+        "repo": "hqhq1025/skill-optimizer",
+        "path": "skills/skill-miner",
+        "ref": "main"
+      },
+      "tags": [
+        "llm",
+        "ai",
+        "agents",
+        "performance"
+      ],
+      "signals": {
+        "stars": 101,
+        "lastCommit": "2026-05-14T07:25:31Z",
+        "verified": false
+      }
+    },
+    {
+      "id": "hqhq1025-skill-personalizer",
+      "name": "skill-personalizer",
+      "description": "Diagnose and optimize Agent Skills (SKILL.md) with real session data and research-backed static analysis. Works with Claude Code, Codex, and any Agent Skills-compatible agent",
+      "source": {
+        "type": "github",
+        "repo": "hqhq1025/skill-optimizer",
+        "path": "skills/skill-personalizer",
+        "ref": "main"
+      },
+      "tags": [
+        "llm",
+        "ai",
+        "agents",
+        "performance"
+      ],
+      "signals": {
+        "stars": 101,
+        "lastCommit": "2026-05-14T07:25:31Z",
+        "verified": false
+      }
     }
   ]
 }

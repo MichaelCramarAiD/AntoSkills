@@ -30,121 +30,11 @@ if (!readmePath || !fs.existsSync(readmePath)) {
     process.exit(1);
 }
 
-// --- tag inference dictionary: keyword (regex, word-boundary-ish) -> tag(s) ---
-// Order doesn't matter; all matches accumulate. Keep keys lowercase; we match lowercased text.
-const TAG_RULES = [
-    [/\breact\b/, ["react", "frontend"]],
-    [/\bnext\.?js\b/, ["nextjs", "react", "frontend"]],
-    [/\bvue\b/, ["vue", "frontend"]],
-    [/\bsvelte\b/, ["svelte", "frontend"]],
-    [/\bangular\b/, ["angular", "typescript", "frontend"]],
-    [/\bsolid(js| )/, ["solid", "frontend"]],
-    [/\bastro\b/, ["astro", "frontend"]],
-    [/\bremix\b/, ["remix", "react", "frontend"]],
-    [/\btailwind\b/, ["tailwind", "css", "frontend"]],
-    [/\bshadcn\b/, ["shadcn", "react", "frontend"]],
-    [/\bcss\b|\bscss\b/, ["css", "frontend"]],
-    [/\bthree\.?js\b|\bwebgl\b/, ["threejs", "3d", "frontend"]],
-    [/\bd3\b|\bdataviz\b|data visuali/, ["dataviz", "frontend"]],
-    [/\bfrontend\b|\bui\b|\bux\b/, ["frontend", "ui"]],
-
-    [/\bnode\.?js\b|\bnode\b/, ["nodejs", "javascript"]],
-    [/\bexpress\b/, ["express", "nodejs", "backend"]],
-    [/\bfastify\b/, ["fastify", "nodejs", "backend"]],
-    [/\bnest\.?js\b/, ["nestjs", "nodejs", "backend"]],
-    [/\bbun\b/, ["bun", "javascript"]],
-    [/\bdeno\b/, ["deno", "typescript"]],
-    [/\btypescript\b|\bts\b/, ["typescript"]],
-    [/\bjavascript\b|\bjs\b/, ["javascript"]],
-
-    [/\bpython\b|\bpy\b/, ["python"]],
-    [/\bdjango\b/, ["django", "python", "backend"]],
-    [/\bflask\b/, ["flask", "python", "backend"]],
-    [/\bfastapi\b/, ["fastapi", "python", "backend"]],
-    [/\bpydantic\b/, ["pydantic", "python"]],
-    [/\bpandas\b|\bnumpy\b/, ["pandas", "python", "data"]],
-    [/\bpytorch\b|\btensorflow\b|\bml\b|machine learning/, ["ml", "python"]],
-
-    [/\bgo\b|\bgolang\b/, ["go"]],
-    [/\brust\b/, ["rust"]],
-    [/\bruby\b/, ["ruby"]],
-    [/\brails\b/, ["rails", "ruby", "backend"]],
-    [/\bphp\b/, ["php"]],
-    [/\blaravel\b/, ["laravel", "php", "backend"]],
-    [/\bjava\b/, ["java"]],
-    [/\bkotlin\b/, ["kotlin"]],
-    [/\bspring\b/, ["spring", "java", "backend"]],
-    [/\bswift\b|\bswiftui\b/, ["swift", "swiftui", "ios"]],
-    [/\bios\b/, ["ios"]],
-    [/\bandroid\b/, ["android"]],
-    [/\bflutter\b|\bdart\b/, ["flutter", "dart"]],
-    [/\bc\+\+\b|\bcpp\b/, ["cpp"]],
-    [/\bc#\b|\bdotnet\b|\.net\b/, ["dotnet", "csharp"]],
-    [/\belixir\b|\bphoenix\b/, ["elixir"]],
-
-    [/\bpostgres\b|\bpostgresql\b/, ["postgres", "database", "sql"]],
-    [/\bmysql\b/, ["mysql", "database", "sql"]],
-    [/\bsqlite\b/, ["sqlite", "database", "sql"]],
-    [/\bmongo(db)?\b/, ["mongodb", "database"]],
-    [/\bredis\b/, ["redis", "database"]],
-    [/\bprisma\b/, ["prisma", "database", "typescript"]],
-    [/\bdrizzle\b/, ["drizzle", "database", "typescript"]],
-    [/\bsqlalchemy\b/, ["sqlalchemy", "database", "python"]],
-    [/\bsql\b/, ["sql", "database"]],
-    [/\bgraphql\b/, ["graphql", "api"]],
-    [/\bapi\b|\brest\b/, ["api"]],
-    [/\bgrpc\b/, ["grpc", "api"]],
-
-    [/\bdocker\b|\bcontainer\b/, ["docker", "devops"]],
-    [/\bkubernetes\b|\bk8s\b/, ["kubernetes", "devops"]],
-    [/\bterraform\b/, ["terraform", "iac", "devops"]],
-    [/\bpulumi\b/, ["pulumi", "iac", "devops"]],
-    [/\bansible\b/, ["ansible", "devops"]],
-    [/\baws\b/, ["aws", "cloud"]],
-    [/\bgcp\b|google cloud/, ["gcp", "cloud"]],
-    [/\bazure\b/, ["azure", "cloud"]],
-    [/\bserverless\b|\blambda\b/, ["serverless", "cloud"]],
-    [/\bci\/?cd\b|\bpipeline\b/, ["ci", "devops"]],
-    [/\bgithub actions?\b/, ["github-actions", "ci", "devops"]],
-    [/\bdevops\b/, ["devops"]],
-    [/\bcloudflare\b|\bworkers?\b/, ["cloudflare", "cloud"]],
-
-    [/\btest(ing|s)?\b|\be2e\b/, ["testing"]],
-    [/\bplaywright\b/, ["playwright", "testing", "e2e"]],
-    [/\bcypress\b/, ["cypress", "testing", "e2e"]],
-    [/\bvitest\b/, ["vitest", "testing"]],
-    [/\bjest\b/, ["jest", "testing"]],
-    [/\bplaywright\b/, ["playwright", "testing"]],
-
-    [/\bmcp\b|model context protocol/, ["mcp"]],
-    [/\bllm\b|\bgpt\b|\bclaude\b|\banthropic\b|\bopenai\b/, ["llm", "ai"]],
-    [/\blangchain\b/, ["langchain", "llm", "python"]],
-    [/\bagent\b/, ["agents", "ai"]],
-    [/\brag\b/, ["rag", "llm"]],
-    [/\bprompt\b/, ["prompting", "llm"]],
-
-    [/\bgit\b/, ["git"]],
-    [/\bsecurity\b|\bvuln\b|\bpentest\b/, ["security"]],
-    [/\bperformance\b|\boptimiz/, ["performance"]],
-    [/\bn8n\b/, ["n8n", "automation"]],
-    [/\bnotion\b/, ["notion"]],
-    [/\bstripe\b|\bpayment\b/, ["payments"]],
-    [/\bpdf\b/, ["pdf", "documents"]],
-    [/\b(docx|word)\b/, ["docx", "documents"]],
-    [/\b(xlsx|excel|spreadsheet)\b/, ["xlsx", "documents"]],
-    [/\b(pptx|powerpoint|presentation)\b/, ["pptx", "documents"]],
-    [/\bseo\b/, ["seo", "marketing"]],
-    [/\bmarketing\b/, ["marketing"]],
-    [/\bdesign\b/, ["design"]],
-];
+// --- tag inference (shared with enrich-index.mjs) ---
+import { inferTags as inferTagsFromText } from "./lib/infer-tags.mjs";
 
 function inferTags(name, desc) {
-    const hay = `${name} ${desc}`.toLowerCase();
-    const tags = new Set();
-    for (const [re, ts] of TAG_RULES) {
-        if (re.test(hay)) ts.forEach((t) => tags.add(t));
-    }
-    return [...tags];
+    return inferTagsFromText(`${name} ${desc}`);
 }
 
 /** Parse a github url into {repo, path, ref}. Handles /tree/<ref>/<path> and bare repo urls. */
@@ -172,8 +62,9 @@ const entryRx = /^\s*-\s*\*\*\[([^\]]+)\]\(([^)]+)\)\*\*\s*-?\s*(.*)$/;
 
 const seen = new Set();
 const skills = [];
+const seenRepoRoot = new Set();
 let parsed = 0;
-let skippedNoPath = 0;
+let repoRootMarked = 0;
 
 for (const line of lines) {
     const m = entryRx.exec(line);
@@ -184,19 +75,24 @@ for (const line of lines) {
     const g = parseGithubUrl(url);
     if (!g) continue;
 
-    // We need a concrete skill path (the dir containing SKILL.md). Entries that point at a bare
-    // repo root with no /tree/ subpath are ambiguous (the repo may hold many skills) — we keep
-    // them only if the repo name itself looks like a single-skill repo, else skip for safety.
-    let skillPath = g.path;
+    const skillPath = g.path;
     if (!skillPath) {
-        // Heuristic: many single-skill repos put SKILL.md at root. Mark path "" and let the
-        // resolver try the root; but to avoid noise we only accept these when the link text
-        // has no "owner/" prefix (i.e. it named a specific skill). Otherwise skip.
-        if (name.includes("/")) {
-            skippedNoPath++;
-            continue;
-        }
-        skillPath = ".";
+        // Repo-root link: the SKILL.md location is unknown from the README. Instead of dropping
+        // these (which loses the long tail of single-skill repos), emit ONE discovery placeholder
+        // per unique repo; the online enrich step expands it by querying the repo's git tree.
+        if (seenRepoRoot.has(g.repo)) continue;
+        seenRepoRoot.add(g.repo);
+        repoRootMarked++;
+        skills.push({
+            id: `__discover__${g.repo.replace(/[^A-Za-z0-9]+/g, "-")}`,
+            name: name.replace(/^[^/]+\//, ""),
+            description: desc.slice(0, 200) || name,
+            source: { type: "github", repo: g.repo, path: null, ref: g.ref ?? null },
+            tags: inferTags(name, desc),
+            signals: {},
+            needsDiscovery: true,
+        });
+        continue;
     }
 
     const id = makeId(name, g.repo);
@@ -210,6 +106,7 @@ for (const line of lines) {
         source: { type: "github", repo: g.repo, path: skillPath, ref: g.ref ?? "main" },
         tags: inferTags(name, desc),
         signals: {},
+        needsDiscovery: false,
     });
 }
 
@@ -218,7 +115,8 @@ fs.mkdirSync(path.dirname(path.resolve(outPath)), { recursive: true });
 fs.writeFileSync(outPath, JSON.stringify(out, null, 2) + "\n");
 
 const tagged = skills.filter((s) => s.tags.length > 0).length;
+const directCount = skills.filter((s) => !s.needsDiscovery).length;
 console.error(`parsed entries: ${parsed}`);
-console.error(`candidate skills written: ${skills.length}  (skipped ${skippedNoPath} ambiguous repo-root entries)`);
+console.error(`candidates written: ${skills.length}  (${directCount} with explicit path, ${repoRootMarked} repo-root marked for tree discovery)`);
 console.error(`with >=1 inferred tag: ${tagged} (${Math.round((tagged / skills.length) * 100)}%)`);
-console.error(`-> ${outPath}`);
+console.error(`-> ${outPath}  (run enrich-index.mjs next to discover + filter by stars)`);

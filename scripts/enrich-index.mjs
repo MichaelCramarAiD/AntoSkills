@@ -20,6 +20,7 @@
  */
 
 import fs from "node:fs";
+import { inferTags } from "./lib/infer-tags.mjs";
 
 const CAND = process.env.ANTOSKILL_CAND ?? "index/skills.candidates.json";
 const OUT = process.env.ANTOSKILL_OUT ?? "index/skills.json";
@@ -76,6 +77,33 @@ async function getRepoMeta(repo) {
     };
 }
 
+/** Max skill dirs to take from a single discovered repo, so one big repo can't dominate. */
+const MAX_DISCOVERED_PER_REPO = 8;
+
+/**
+ * Discover the directories that contain a SKILL.md in a repo, by reading its recursive git tree
+ * at the default branch. Returns [{ path, name }]. Empty on error / no SKILL.md.
+ */
+async function discoverSkillDirs(repo, defaultBranch) {
+    const res = await fetch(`https://api.github.com/repos/${repo}/git/trees/${defaultBranch}?recursive=1`, { headers });
+    if (res.status === 403 || res.status === 429) {
+        const rem = res.headers.get("x-ratelimit-remaining");
+        if (rem === "0") throw new Error("RATE_LIMIT");
+    }
+    if (!res.ok) return [];
+    const j = await res.json();
+    if (!Array.isArray(j.tree)) return [];
+    const dirs = [];
+    for (const item of j.tree) {
+        if (item.type !== "blob") continue;
+        if (!/(^|\/)SKILL\.md$/.test(item.path)) continue;
+        const dir = item.path.replace(/\/?SKILL\.md$/, "");
+        const name = dir === "" ? repo.split("/")[1] : dir.split("/").pop();
+        dirs.push({ path: dir === "" ? "." : dir, name });
+    }
+    return dirs.slice(0, MAX_DISCOVERED_PER_REPO);
+}
+
 const cand = JSON.parse(fs.readFileSync(CAND, "utf8"));
 const skills = cand.skills;
 
@@ -100,11 +128,33 @@ for (const repo of repos) {
     if (done % 50 === 0) console.error(`  ...${done}/${repos.length}`);
 }
 
-// Filter + enrich.
+// Filter + enrich. Discovery placeholders (needsDiscovery) that pass the quality gate are
+// expanded by reading the repo's git tree into one real entry per SKILL.md directory.
 const kept = [];
+const keptIds = new Set();
+const keptRepoPath = new Set();
 let droppedLowStar = 0;
 let droppedGone = 0;
 let droppedArchived = 0;
+let discoveredRepos = 0;
+let discoveredEntries = 0;
+let rateLimited = false;
+
+function slugId(repo, name) {
+    const owner = repo.split("/")[0];
+    const base = `${owner}-${name}`.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    return base || repo.replace(/[^a-z0-9]+/gi, "-").toLowerCase();
+}
+
+function pushEntry(entry) {
+    if (keptIds.has(entry.id)) return false;
+    const rp = `${entry.source.repo}|${entry.source.path}`;
+    if (keptRepoPath.has(rp)) return false;
+    keptIds.add(entry.id);
+    keptRepoPath.add(rp);
+    kept.push(entry);
+    return true;
+}
 
 for (const s of skills) {
     const m = meta.get(s.source.repo);
@@ -122,16 +172,48 @@ for (const s of skills) {
         droppedLowStar++;
         continue;
     }
-    // If the candidate's ref is just "main" but the repo's default branch differs, fix it.
+    const signals = { stars: m.stars, lastCommit: m.lastCommit, verified };
+    const branch = m.defaultBranch || "main";
+
+    if (s.needsDiscovery) {
+        // Expand the repo into one entry per SKILL.md directory found in its tree.
+        if (rateLimited) continue;
+        let dirs;
+        try {
+            dirs = await discoverSkillDirs(s.source.repo, branch);
+        } catch (e) {
+            if (e.message === "RATE_LIMIT") {
+                rateLimited = true;
+                console.error(`\nRATE LIMIT during tree discovery; stopping discovery (kept what we have).`);
+                continue;
+            }
+            dirs = [];
+        }
+        if (dirs.length > 0) discoveredRepos++;
+        for (const d of dirs) {
+            const tags = inferTags(`${d.name} ${d.path} ${s.description}`);
+            const added = pushEntry({
+                id: slugId(s.source.repo, d.name),
+                name: d.name,
+                description: (s.description || d.name).slice(0, 200),
+                source: { type: "github", repo: s.source.repo, path: d.path, ref: branch },
+                tags,
+                signals,
+            });
+            if (added) discoveredEntries++;
+        }
+        continue;
+    }
+
+    // Direct candidate (had an explicit /tree/path in the README).
     const ref = s.source.ref === "main" && m.defaultBranch && m.defaultBranch !== "main" ? m.defaultBranch : s.source.ref;
-    kept.push({
-        ...s,
+    pushEntry({
+        id: s.id,
+        name: s.name,
+        description: s.description,
         source: { ...s.source, ref },
-        signals: {
-            stars: m.stars,
-            lastCommit: m.lastCommit,
-            verified,
-        },
+        tags: s.tags,
+        signals,
     });
 }
 
@@ -149,8 +231,10 @@ fs.writeFileSync(OUT, JSON.stringify(out, null, 2) + "\n");
 
 console.error("");
 console.error(`KEPT:     ${kept.length}`);
+console.error(`  discovered via tree: ${discoveredEntries} entries from ${discoveredRepos} repo-root repos`);
 console.error(`dropped (low star): ${droppedLowStar}`);
 console.error(`dropped (gone/error): ${droppedGone}`);
 console.error(`dropped (archived): ${droppedArchived}`);
 console.error(`verified-owner entries: ${kept.filter((s) => s.signals.verified).length}`);
+if (rateLimited) console.error(`NOTE: rate limit hit during discovery — re-run to complete.`);
 console.error(`-> ${OUT}`);
