@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./assets/banner.svg" alt="AntoSkills" width="640">
+<img src="./assets/AntoSkills.svg" alt="AntoSkills" width="200">
 
 <p><strong>自动为不同项目推荐并安装高质量、精准匹配的 <a href="https://agentskills.io">Agent Skills</a>，同时支持 Claude Code 和 Codex —— 每次安装都由你拍板。</strong></p>
 

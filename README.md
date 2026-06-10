@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./assets/banner.svg" alt="AntoSkills" width="640">
+<img src="./assets/AntoSkills.svg" alt="AntoSkills" width="200">
 
 <p><strong>Auto-recommend and install high-quality, project-matched <a href="https://agentskills.io">Agent Skills</a> into both Claude Code and Codex — with you in the loop for every install.</strong></p>
 
