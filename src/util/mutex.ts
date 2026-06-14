@@ -75,6 +75,7 @@ export async function withProjectLock<T>(projectRoot: string, fn: () => Promise<
                 throw new Error(
                     `Timed out waiting for another antoskill operation on this project to finish ` +
                         `(lock: ${lockDir}). If no other operation is running, delete that directory.`,
+                    { cause: err },
                 );
             }
             await sleep(POLL_MS);

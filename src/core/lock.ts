@@ -19,7 +19,7 @@ export function readLock(projectRoot: string): Lockfile {
     try {
         data = JSON.parse(fs.readFileSync(p, "utf8"));
     } catch (err) {
-        throw new Error(`Corrupt skills.lock at ${p}: ${(err as Error).message}`);
+        throw new Error(`Corrupt skills.lock at ${p}: ${(err as Error).message}`, { cause: err });
     }
     if (typeof data !== "object" || !data.skills) {
         throw new Error(`Invalid skills.lock at ${p}: missing 'skills'.`);

@@ -44,7 +44,7 @@ export function readProfiles(projectRoot: string): ProfilesFile {
     try {
         data = JSON.parse(fs.readFileSync(p, "utf8"));
     } catch (err) {
-        throw new Error(`Corrupt antoskill.profiles.json at ${p}: ${(err as Error).message}`);
+        throw new Error(`Corrupt antoskill.profiles.json at ${p}: ${(err as Error).message}`, { cause: err });
     }
     if (typeof data !== "object" || data === null) {
         throw new Error(`Invalid antoskill.profiles.json at ${p}: not an object.`);
