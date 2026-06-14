@@ -1,7 +1,8 @@
 // @ts-check
 import js from "@eslint/js";
 import tseslint from "typescript-eslint";
-// `globals` is a direct dependency of eslint itself, so it is always installed.
+// `globals` is declared as a direct devDependency (package.json); do not rely on
+// it being hoisted transitively via eslint — that breaks under eslint 10+.
 import globals from "globals";
 
 export default tseslint.config(
