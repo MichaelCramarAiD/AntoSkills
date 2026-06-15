@@ -1,120 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="100%" height="100%">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="100%" height="100%">
   <defs>
-    <!-- Background: Deep Obsidian Noir -->
-    <radialGradient id="bg-gradient" cx="50%" cy="40%" r="70%">
-      <stop offset="0%" stop-color="#1A1C20" />
-      <stop offset="60%" stop-color="#0A0B0C" />
-      <stop offset="100%" stop-color="#020202" />
-    </radialGradient>
-
-    <!-- Titanium Metal (Left Face - Illuminated) -->
-    <linearGradient id="metal-left" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#FFFFFF" />
-      <stop offset="25%" stop-color="#899097" />
-      <stop offset="48%" stop-color="#E2E6EA" />
-      <stop offset="50%" stop-color="#4B5158" />
-      <stop offset="75%" stop-color="#727981" />
-      <stop offset="100%" stop-color="#1A1C20" />
+    <!-- AI Skill 注入的紫蓝渐变色 -->
+    <linearGradient id="ai-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00F0FF" />
+      <stop offset="100%" stop-color="#8A2BE2" />
     </linearGradient>
 
-    <!-- Titanium Metal (Right Face - Shadowed/Reflective) -->
-    <linearGradient id="metal-right" x1="100%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#8A9198" />
-      <stop offset="30%" stop-color="#2D3136" />
-      <stop offset="48%" stop-color="#6C737A" />
-      <stop offset="50%" stop-color="#111315" />
-      <stop offset="80%" stop-color="#24282D" />
-      <stop offset="100%" stop-color="#08090A" />
-    </linearGradient>
-
-    <!-- Champagne Gold (Left Face of Core) -->
-    <linearGradient id="gold-left" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#FFF4D2" />
-      <stop offset="45%" stop-color="#D4AF37" />
-      <stop offset="50%" stop-color="#FFF0A8" />
-      <stop offset="52%" stop-color="#8A6D1C" />
-      <stop offset="100%" stop-color="#423206" />
-    </linearGradient>
-
-    <!-- Champagne Gold (Right Face of Core) -->
-    <linearGradient id="gold-right" x1="100%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#D4AF37" />
-      <stop offset="45%" stop-color="#5E470E" />
-      <stop offset="50%" stop-color="#9C7A1D" />
-      <stop offset="52%" stop-color="#2A1E02" />
-      <stop offset="100%" stop-color="#140E00" />
-    </linearGradient>
-
-    <!-- Floor Light Reflection Line -->
-    <linearGradient id="floor-line" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="rgba(255,255,255,0)" />
-      <stop offset="50%" stop-color="rgba(255,255,255,0.15)" />
-      <stop offset="100%" stop-color="rgba(255,255,255,0)" />
-    </linearGradient>
-
-    <!-- Soft Drop Shadow Filter -->
-    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
-      <feDropShadow dx="0" dy="15" stdDeviation="20" flood-color="#000" flood-opacity="0.8"/>
-    </filter>
-
-    <filter id="floor-blur">
-      <feGaussianBlur stdDeviation="6" />
-    </filter>
+    <!-- 真正的透明遮罩：用于在 A 字框架上切割出完美的留白缝隙 -->
+    <mask id="arrow-cutout">
+      <!-- 默认全白显示 -->
+      <rect width="200" height="200" fill="white" />
+      <!-- 用更粗的黑色线条进行镂空切割 -->
+      <path d="M 60 110 L 100 150 L 140 110" fill="none" stroke="black" stroke-width="36" stroke-linejoin="round" stroke-linecap="round" />
+    </mask>
   </defs>
 
-  <!-- Studio Background -->
-  <rect width="100%" height="100%" fill="url(#bg-gradient)" />
-  
-  <!-- Subtle Ceiling Spotlight Reflection -->
-  <ellipse cx="400" cy="0" rx="300" ry="150" fill="#FFFFFF" opacity="0.03" filter="url(#floor-blur)"/>
+  <!-- 1. 本地项目环境框架 (主体 'A') -->
+  <!-- 颜色使用深板岩灰 (#111827)，在亮色/常规深色背景下都具有极高质感 -->
+  <path d="M 30 170 L 100 30 L 170 170" fill="none" stroke="#111827" stroke-width="24" stroke-linejoin="round" stroke-linecap="round" mask="url(#arrow-cutout)" />
 
-  <!-- Main Art Composition -->
-  <g transform="translate(400, 250)">
-    
-    <!-- Floor Cast Shadow -->
-    <ellipse cx="0" cy="145" rx="90" ry="8" fill="#000" opacity="0.9" filter="url(#floor-blur)"/>
-
-    <!-- Geometric Sculpture (Applied with drop shadow) -->
-    <g filter="url(#shadow)">
-      
-      <!-- The Vitruvian Titanium Ring (Framing the piece) -->
-      <circle cx="0" cy="10" r="160" fill="none" stroke="url(#metal-left)" stroke-width="2" opacity="0.7"/>
-      
-      <!-- Inner Thin Gold Ring (Luxury Accent) -->
-      <circle cx="0" cy="10" r="148" fill="none" stroke="url(#gold-left)" stroke-width="0.5" opacity="0.6"/>
-
-      <!-- The Left Face of the Titanium Monolith 'A' -->
-      <path d="M 0,-130 L -90,130 L -50,130 L 0,-20 Z" fill="url(#metal-left)" />
-      
-      <!-- The Right Face of the Titanium Monolith 'A' -->
-      <path d="M 0,-130 L 0,-20 L 50,130 L 90,130 Z" fill="url(#metal-right)" />
-
-      <!-- The Floating Gold Core (The Downloaded Skill) -->
-      <!-- Left Facet -->
-      <path d="M 0,10 L -30,50 L 0,90 Z" fill="url(#gold-left)" />
-      <!-- Right Facet -->
-      <path d="M 0,10 L 30,50 L 0,90 Z" fill="url(#gold-right)" />
-
-    </g>
-
-    <!-- Glass/Floor Pedestal Line -->
-    <line x1="-300" y1="160" x2="300" y2="160" stroke="url(#floor-line)" stroke-width="1.5" />
-    <line x1="-150" y1="163" x2="150" y2="163" stroke="url(#floor-line)" stroke-width="0.5" opacity="0.5" />
-  </g>
-
-  <!-- High-End Typography -->
-  <!-- Using timeless Serifs (Didot/Bodoni style) for the title, and minimal Sans for subtitle -->
-  <g transform="translate(400, 480)" text-anchor="middle">
-    
-    <!-- Main Brand Name -->
-    <text font-family="'Didot', 'Bodoni MT', 'Times New Roman', serif" font-size="46" font-weight="normal" letter-spacing="4">
-      <tspan fill="#E2E6EA">ANTO</tspan><tspan fill="#D4AF37">SKILLS</tspan>
-    </text>
-    
-    <!-- Subtle Tracking Tagline -->
-    <text y="40" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" letter-spacing="12" fill="#6C737A" opacity="0.8">
-      AUTONOMOUS MCP INTELLIGENCE
-    </text>
-  </g>
-
+  <!-- 2. MCP 技能注入箭头 -->
+  <path d="M 60 110 L 100 150 L 140 110" fill="none" stroke="url(#ai-gradient)" stroke-width="24" stroke-linejoin="round" stroke-linecap="round" />
 </svg>

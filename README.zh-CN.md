@@ -120,15 +120,8 @@ skill 可以携带可执行脚本，所以 AntoSkills 把每次安装都当作�
 
 需要 **Node ≥ 20**。下面是最短上手路径；完整的下载、配置与使用教程见 **[详细安装与使用教程](./docs/SETUP.zh-CN.md)**。
 
-> [!IMPORTANT]
-> **尚未发布到 npm。** 下面的 `npx -y antoskill` 写法是发布后的正式安装方式 —— 在包发布之前会失败。
-> 在那之前请从源码安装（完整说明见[教程第 5 节](./docs/SETUP.zh-CN.md#5-从源码安装开发)）：
->
-> ```bash
-> git clone https://github.com/YforC/AntoSkills.git && cd AntoSkills
-> npm install && npm run build
-> claude mcp add antoskill -- node ./dist/index.js   # Codex：让 config.toml 指向 dist/index.js
-> ```
+> [!TIP]
+> 已发布到 npm，并收录进 [MCP Registry](https://registry.modelcontextprotocol.io)（名称 `io.github.YforC/antoskill`）。想从源码构建？见[教程第 5 节](./docs/SETUP.zh-CN.md#5-从源码安装开发)。
 
 ### Claude Code
 

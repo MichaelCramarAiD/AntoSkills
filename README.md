@@ -125,16 +125,10 @@ to a lockfile:
 Requires **Node ≥ 20**. For a full walkthrough — GitHub tokens, every config option, team/CI setup,
 and troubleshooting — see the **[Setup & Usage guide](./docs/SETUP.md)**.
 
-> [!IMPORTANT]
-> **Not yet published to npm.** The `npx -y antoskill` snippets below are the documented
-> post-publish path — they will fail until the package is published. Until then, install from
-> source (full details in [Setup guide §5](./docs/SETUP.md#5-install-from-source-development)):
->
-> ```bash
-> git clone https://github.com/YforC/AntoSkills.git && cd AntoSkills
-> npm install && npm run build
-> claude mcp add antoskill -- node ./dist/index.js   # Codex: point config.toml at dist/index.js
-> ```
+> [!TIP]
+> Published on npm and listed in the [MCP Registry](https://registry.modelcontextprotocol.io) as
+> `io.github.YforC/antoskill`. Prefer to build from source? See
+> [Setup guide §5](./docs/SETUP.md#5-install-from-source-development).
 
 ### Claude Code
 
