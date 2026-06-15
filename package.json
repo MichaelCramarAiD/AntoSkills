@@ -20,6 +20,7 @@
     "dist",
     "index/skills.json",
     "README.md",
+    "CHANGELOG.md",
     "LICENSE"
   ],
   "engines": {
