@@ -1,6 +1,6 @@
 {
   "name": "antoskill",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "MCP server that auto-recommends and installs high-quality, project-matched Agent Skills into Claude Code and Codex, with human-in-the-loop confirmation.",
   "mcpName": "io.github.YforC/antoskill",
   "repository": {
