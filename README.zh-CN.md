@@ -6,6 +6,7 @@
 
 <p><strong>为你的项目发现合适的 skill、用安全扫描审核它们、并在 Claude Code 和 Codex 间钉死版本 —— 每次安装都由你拍板。</strong></p>
 
+[![npm](https://img.shields.io/npm/v/antoskill.svg?logo=npm&color=cb3837)](https://www.npmjs.com/package/antoskill)
 [![CI](https://github.com/YforC/AntoSkills/actions/workflows/ci.yml/badge.svg)](https://github.com/YforC/AntoSkills/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-22c55e.svg)](./LICENSE)
 [![Node](https://img.shields.io/badge/Node-%E2%89%A520-339933.svg?logo=node.js&logoColor=white)](https://nodejs.org)
